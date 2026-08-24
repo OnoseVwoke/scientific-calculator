@@ -2,48 +2,65 @@
   box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0f172a;
+  overflow: hidden;
 }
 
 body {
-  min-height: 100vh;
   display: flex;
   justify-content: center;
-  align-items: center;
-  background-color: #0f172a;
-  margin: 0;
-  padding: 10px;
+  align-items: flex-end;
 }
 
 .calculator {
   background-color: #1e293b;
   padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.5);
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .display {
   background-color: #0f172a;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 20px;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
   text-align: right;
   word-wrap: break-word;
   word-break: break-all;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .previous-operand {
   color: #94a3b8;
-  font-size: 14px;
-  min-height: 18px;
+  font-size: 18px;
+  min-height: 24px;
 }
 
 .current-operand {
   color: #ffffff;
-  font-size: 32px;
+  font-size: 42px;
   font-weight: bold;
-  min-height: 40px;
+  min-height: 50px;
 }
 
 .buttons {
@@ -56,48 +73,34 @@ button {
   border: none;
   background-color: #334155;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
-  padding: 16px 10px;
-  border-radius: 8px;
+  padding: 18px 0;
+  border-radius: 12px;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.05s ease;
-}
-
-button:hover {
-  background-color: #475569;
+  transition: background-color 0.1s ease, transform 0.05s ease;
 }
 
 button:active {
-  transform: scale(0.96);
+  transform: scale(0.94);
+  background-color: #475569;
 }
 
 button.scientific {
   background-color: #3b82f6;
-  font-size: 15px;
-}
-
-button.scientific:hover {
-  background-color: #2563eb;
+  font-size: 16px;
 }
 
 button.operator {
   background-color: #0ea5e9;
 }
 
-button.operator:hover {
-  background-color: #0284c7;
-}
-
 button.clear, button.delete {
   background-color: #ef4444;
-}
-
-button.clear:hover, button.delete:hover {
-  background-color: #dc2626;
 }
 
 button.span-two-vert {
   grid-row: span 3;
   background-color: #0ea5e9;
+  height: 100%;
 }
