@@ -1,10 +1,12 @@
-const CACHE_NAME = 'calc-pwa-v3';
+const CACHE_NAME = 'calc-pwa-v5';
 const ASSETS = [
-  '/scientific-calculator/',
-  '/scientific-calculator/index.html',
-  '/scientific-calculator/style.css',
-  '/scientific-calculator/script.js',
-  '/scientific-calculator/manifest.json'
+  './',
+  './index.html',
+  './style.css',
+  './script.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', e => {
@@ -22,4 +24,12 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.match(e.request).then(res => res || fetch(e.request))
   );
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg))
+      .catch(err => console.log('SW failed:', err));
+  });
+}
 });
