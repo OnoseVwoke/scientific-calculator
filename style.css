@@ -1,31 +1,55 @@
 :root {
+
   --background: #0f172a;
   --calculator: #1e293b;
   --display: #020617;
-  --button: #334155;
-  --button-active: #475569;
-  --accent: #3b82f6;
+
+  --number: #334155;
+  --number-hover: #475569;
+
+  --scientific: #3b82f6;
+  --function: #475569;
+
   --operator: #0ea5e9;
+
+  --danger: #ef4444;
+
+  --equals: #0ea5e9;
+
   --text: #ffffff;
   --secondary: #94a3b8;
-  --danger: #ef4444;
+
+  --panel: #1e293b;
+
+  --shadow: rgba(0, 0, 0, 0.35);
 }
 
+
 * {
+
   box-sizing: border-box;
+
   -webkit-tap-highlight-color: transparent;
+
   touch-action: manipulation;
+
   user-select: none;
+
   -webkit-user-select: none;
 }
 
+
 html,
 body {
+
   margin: 0;
   padding: 0;
+
   width: 100%;
   height: 100%;
+
   min-height: 100%;
+
   overflow: hidden;
 
   font-family:
@@ -37,19 +61,28 @@ body {
     sans-serif;
 
   background: var(--background);
+
   color: var(--text);
 }
 
+
 body {
+
   min-height: 100dvh;
 }
 
+
+/* =========================
+   CALCULATOR
+========================= */
+
 .calculator {
+
   width: 100%;
   height: 100dvh;
-  min-height: 100dvh;
 
   max-width: 600px;
+
   margin: 0 auto;
 
   padding:
@@ -61,48 +94,70 @@ body {
   background: var(--calculator);
 
   display: flex;
+
   flex-direction: column;
 
   overflow: hidden;
 }
 
-/* Header */
+
+/* =========================
+   HEADER
+========================= */
 
 .app-header {
+
   height: 50px;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
   flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
 }
 
+
 .app-header h1 {
+
   margin: 0;
 
   font-size: 17px;
+
   font-weight: 600;
 }
 
+
 .settings-button {
+
   width: 42px;
   height: 42px;
+
+  min-height: 42px;
 
   padding: 0;
 
   border: none;
+
   border-radius: 50%;
 
-  background: var(--button);
+  background: var(--function);
+
   color: var(--text);
 
   font-size: 22px;
+
+  cursor: pointer;
 }
 
-/* Display */
+
+/* =========================
+   DISPLAY
+========================= */
 
 .display {
+
   flex: 1;
 
   min-height: 130px;
@@ -116,34 +171,48 @@ body {
   border-radius: 16px;
 
   display: flex;
+
   flex-direction: column;
+
   justify-content: flex-end;
 
   text-align: right;
 
   overflow: hidden;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.02);
 }
 
+
 .previous-operand {
+
   min-height: 25px;
 
   color: var(--secondary);
 
-  font-size: clamp(16px, 4vw, 22px);
+  font-size:
+    clamp(16px, 4vw, 22px);
 
   overflow: hidden;
+
   text-overflow: ellipsis;
+
   white-space: nowrap;
 }
 
+
 .current-operand {
+
   color: var(--text);
 
-  font-size: clamp(34px, 10vw, 58px);
+  font-size:
+    clamp(34px, 10vw, 58px);
 
   font-weight: 700;
 
   overflow-x: auto;
+
   overflow-y: hidden;
 
   white-space: nowrap;
@@ -151,36 +220,50 @@ body {
   scrollbar-width: none;
 }
 
+
 .current-operand::-webkit-scrollbar {
+
   display: none;
 }
 
-/* Buttons */
+
+/* =========================
+   BUTTON GRID
+========================= */
 
 .buttons {
+
   flex-shrink: 0;
 
   display: grid;
 
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns:
+    repeat(5, 1fr);
 
-  gap: clamp(5px, 1.8vw, 10px);
+  gap:
+    clamp(5px, 1.8vw, 10px);
 }
 
+
+/* =========================
+   ALL BUTTONS
+========================= */
+
 button {
+
   border: none;
 
   min-width: 0;
 
-  min-height: clamp(48px, 8vh, 70px);
+  min-height:
+    clamp(48px, 8vh, 70px);
 
   border-radius: 13px;
 
-  background: var(--button);
-
   color: var(--text);
 
-  font-size: clamp(17px, 4.5vw, 23px);
+  font-size:
+    clamp(17px, 4.5vw, 23px);
 
   font-weight: 600;
 
@@ -188,179 +271,296 @@ button {
 
   transition:
     transform 0.08s ease,
-    filter 0.08s ease;
+    filter 0.08s ease,
+    background 0.2s ease;
 }
+
 
 button:active {
+
   transform: scale(0.93);
-  filter: brightness(1.25);
+
+  filter: brightness(1.15);
 }
+
+
+/* =========================
+   NUMBER BUTTONS
+========================= */
+
+button.number {
+
+  background: var(--number);
+}
+
+
+button.number:hover {
+
+  background: var(--number-hover);
+}
+
+
+/* =========================
+   SCIENTIFIC
+========================= */
 
 button.scientific {
-  background: var(--accent);
-  font-size: clamp(14px, 3.5vw, 18px);
+
+  background: var(--scientific);
+
+  font-size:
+    clamp(14px, 3.5vw, 18px);
 }
+
+
+/* =========================
+   FUNCTIONS
+========================= */
 
 button.function {
-  background: #475569;
+
+  background: var(--function);
 }
 
+
+/* =========================
+   OPERATORS
+========================= */
+
 button.operator {
+
   background: var(--operator);
 }
+
+
+/* =========================
+   CLEAR / DELETE
+========================= */
 
 button.clear,
 button.delete {
+
   background: var(--danger);
 }
 
+
+/* =========================
+   EQUALS
+========================= */
+
 button.equals {
-  background: var(--operator);
+
+  background: var(--equals);
+
   grid-column: span 2;
 }
+
+
+/* =========================
+   ZERO
+========================= */
 
 button.zero {
+
   grid-column: span 2;
 }
 
-/* Settings */
+
+/* =========================
+   SETTINGS
+========================= */
 
 .settings-panel {
+
   position: fixed;
 
   inset: 0;
 
   z-index: 100;
 
-  background: rgba(0, 0, 0, 0.65);
+  background:
+    rgba(0, 0, 0, 0.65);
 
   display: flex;
 
   align-items: flex-end;
+
   justify-content: center;
 }
 
+
 .settings-panel.hidden {
+
   display: none;
 }
 
+
 .settings-content {
+
   width: 100%;
+
   max-width: 600px;
 
   padding: 24px;
 
-  background: var(--calculator);
+  background: var(--panel);
 
-  border-radius: 24px 24px 0 0;
+  border-radius:
+    24px 24px 0 0;
 
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+  box-shadow:
+    0 -10px 40px var(--shadow);
 }
 
+
 .settings-header {
+
   display: flex;
 
   align-items: center;
+
   justify-content: space-between;
 
   margin-bottom: 25px;
 }
 
+
 .settings-header h2 {
+
   margin: 0;
 }
 
+
 .close-settings {
+
   width: 42px;
   height: 42px;
 
   min-height: 42px;
 
-  background: var(--button);
+  background: var(--function);
 
   border-radius: 50%;
 
   font-size: 28px;
 }
 
-.settings-content label {
+
+/* =========================
+   SETTING GROUP
+========================= */
+
+.setting-group {
+
+  margin-bottom: 22px;
+}
+
+
+.setting-group label {
+
   display: block;
 
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 
   color: var(--secondary);
 
   font-size: 14px;
 }
 
-#themeSelect {
+
+#themeSelect,
+#numberColorSelect {
+
   width: 100%;
 
   padding: 14px;
 
-  margin-bottom: 25px;
-
   border: none;
+
   border-radius: 12px;
 
-  background: var(--button);
+  background: var(--number);
 
   color: var(--text);
 
   font-size: 16px;
+
+  outline: none;
 }
 
+
+/* =========================
+   VIBRATION
+========================= */
+
 .setting-row {
+
   display: flex;
 
   justify-content: space-between;
+
   align-items: center;
 
-  padding: 15px 0;
+  padding: 12px 0;
 
   font-size: 16px;
 }
 
-/* Toggle */
+
+/* =========================
+   SWITCH
+========================= */
 
 .switch {
+
   position: relative;
 
   display: inline-block;
 
   width: 52px;
+
   height: 30px;
 
   margin: 0 !important;
 }
 
+
 .switch input {
+
   opacity: 0;
+
   width: 0;
+
   height: 0;
 }
 
+
 .slider {
+
   position: absolute;
 
   inset: 0;
 
-  background: #475569;
+  background: var(--number);
 
   border-radius: 30px;
 
   transition: 0.2s;
 }
 
+
 .slider::before {
+
   content: "";
 
   position: absolute;
 
   width: 22px;
+
   height: 22px;
 
   left: 4px;
+
   top: 4px;
 
   background: white;
@@ -370,41 +570,94 @@ button.zero {
   transition: 0.2s;
 }
 
+
 .switch input:checked + .slider {
-  background: var(--accent);
+
+  background: var(--accent, var(--operator));
 }
 
+
 .switch input:checked + .slider::before {
+
   transform: translateX(22px);
 }
 
-/* Larger screens */
+
+/* =========================
+   NUMBER COLOR MODES
+========================= */
+
+body.number-dark {
+
+  --number: color-mix(
+    in srgb,
+    var(--calculator) 75%,
+    #000000 25%
+  );
+}
+
+
+body.number-light {
+
+  --number: color-mix(
+    in srgb,
+    var(--scientific) 20%,
+    #ffffff 80%
+  );
+
+  --number-hover: color-mix(
+    in srgb,
+    var(--scientific) 30%,
+    #ffffff 70%
+  );
+}
+
+
+body.number-soft {
+
+  --number: color-mix(
+    in srgb,
+    var(--scientific) 18%,
+    var(--calculator) 82%
+  );
+
+  --number-hover: color-mix(
+    in srgb,
+    var(--scientific) 28%,
+    var(--calculator) 72%
+  );
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (min-width: 700px) {
+
   .calculator {
+
     border-radius: 20px;
-
-    height: 100dvh;
-  }
-
-  .buttons {
-    gap: 10px;
   }
 }
 
-/* Very small phones */
 
 @media (max-height: 650px) {
+
   .app-header {
+
     height: 40px;
   }
 
   .display {
+
     min-height: 90px;
+
     padding: 12px;
   }
 
   button {
+
     min-height: 42px;
   }
 }

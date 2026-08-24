@@ -10,7 +10,6 @@
 
   <title>Scientific Calculator</title>
 
-  <!-- PWA -->
   <link rel="manifest" href="./manifest.json">
 
   <meta name="theme-color" content="#0f172a">
@@ -19,15 +18,31 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Calculator">
 
-  <!-- iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Calculator">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta
+    name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent"
+  >
 
-  <!-- Icons -->
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="192x192"
+    href="./icon-192.png"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="512x512"
+    href="./icon-512.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    href="./icon-192.png"
+  >
 
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -36,8 +51,9 @@
 
   <main class="calculator">
 
-    <!-- Header -->
+    <!-- HEADER -->
     <header class="app-header">
+
       <h1>Scientific Calculator</h1>
 
       <button
@@ -48,9 +64,11 @@
       >
         ⚙
       </button>
+
     </header>
 
-    <!-- Display -->
+
+    <!-- DISPLAY -->
     <section class="display">
 
       <div
@@ -67,65 +85,141 @@
 
     </section>
 
-    <!-- Calculator Buttons -->
+
+    <!-- BUTTONS -->
     <section class="buttons">
 
-      <!-- Scientific -->
-      <button class="scientific" onclick="scientificOp('sin')">sin</button>
-      <button class="scientific" onclick="scientificOp('cos')">cos</button>
-      <button class="scientific" onclick="scientificOp('tan')">tan</button>
-      <button class="scientific" onclick="scientificOp('sqrt')">√</button>
-      <button class="scientific" onclick="scientificOp('pow2')">x²</button>
+      <!-- SCIENTIFIC -->
+      <button class="scientific" onclick="scientificOp('sin')">
+        sin
+      </button>
 
-      <button class="scientific" onclick="scientificOp('log')">log</button>
-      <button class="scientific" onclick="scientificOp('ln')">ln</button>
-      <button class="scientific" onclick="scientificOp('exp')">eˣ</button>
-      <button class="scientific" onclick="appendConst('π')">π</button>
-      <button class="scientific" onclick="appendConst('e')">e</button>
+      <button class="scientific" onclick="scientificOp('cos')">
+        cos
+      </button>
 
-      <!-- Parentheses -->
-      <button class="function" onclick="appendParenthesis('(')">(</button>
-      <button class="function" onclick="appendParenthesis(')')">)</button>
-      <button class="function" onclick="toggleSign()">±</button>
-      <button class="function" onclick="scientificOp('percent')">%</button>
-      <button class="function" onclick="scientificOp('factorial')">x!</button>
+      <button class="scientific" onclick="scientificOp('tan')">
+        tan
+      </button>
 
-      <!-- Controls -->
-      <button class="clear" onclick="clearAll()">AC</button>
-      <button class="delete" onclick="deleteNumber()">DEL</button>
-      <button class="operator" onclick="chooseOperator('÷')">÷</button>
-      <button class="operator" onclick="chooseOperator('×')">×</button>
-      <button class="operator" onclick="chooseOperator('-')">−</button>
+      <button class="scientific" onclick="scientificOp('sqrt')">
+        √
+      </button>
 
-      <!-- Numbers -->
-      <button onclick="appendNumber('7')">7</button>
-      <button onclick="appendNumber('8')">8</button>
-      <button onclick="appendNumber('9')">9</button>
-      <button class="operator" onclick="chooseOperator('+')">+</button>
+      <button class="scientific" onclick="scientificOp('pow2')">
+        x²
+      </button>
 
-      <button onclick="appendNumber('4')">4</button>
-      <button onclick="appendNumber('5')">5</button>
-      <button onclick="appendNumber('6')">6</button>
 
-      <button onclick="appendNumber('1')">1</button>
-      <button onclick="appendNumber('2')">2</button>
-      <button onclick="appendNumber('3')">3</button>
+      <button class="scientific" onclick="scientificOp('log')">
+        log
+      </button>
 
-      <button onclick="appendNumber('0')" class="zero">0</button>
-      <button onclick="appendNumber('.')">.</button>
+      <button class="scientific" onclick="scientificOp('ln')">
+        ln
+      </button>
 
-      <button class="equals" onclick="compute()">=</button>
+      <button class="scientific" onclick="scientificOp('exp')">
+        eˣ
+      </button>
+
+      <button class="scientific" onclick="appendConst('π')">
+        π
+      </button>
+
+      <button class="scientific" onclick="appendConst('e')">
+        e
+      </button>
+
+
+      <!-- FUNCTIONS -->
+      <button class="function" onclick="appendParenthesis('(')">
+        (
+      </button>
+
+      <button class="function" onclick="appendParenthesis(')')">
+        )
+      </button>
+
+      <button class="function" onclick="toggleSign()">
+        ±
+      </button>
+
+      <button class="function" onclick="scientificOp('percent')">
+        %
+      </button>
+
+      <button class="function" onclick="scientificOp('factorial')">
+        x!
+      </button>
+
+
+      <!-- OPERATORS -->
+      <button class="clear" onclick="clearAll()">
+        AC
+      </button>
+
+      <button class="delete" onclick="deleteNumber()">
+        DEL
+      </button>
+
+      <button class="operator" onclick="chooseOperator('÷')">
+        ÷
+      </button>
+
+      <button class="operator" onclick="chooseOperator('×')">
+        ×
+      </button>
+
+      <button class="operator" onclick="chooseOperator('-')">
+        −
+      </button>
+
+
+      <!-- NUMBERS -->
+      <button class="number" onclick="appendNumber('7')">7</button>
+      <button class="number" onclick="appendNumber('8')">8</button>
+      <button class="number" onclick="appendNumber('9')">9</button>
+
+      <button class="operator" onclick="chooseOperator('+')">
+        +
+      </button>
+
+      <button class="number" onclick="appendNumber('4')">4</button>
+      <button class="number" onclick="appendNumber('5')">5</button>
+      <button class="number" onclick="appendNumber('6')">6</button>
+
+      <button class="number" onclick="appendNumber('1')">1</button>
+      <button class="number" onclick="appendNumber('2')">2</button>
+      <button class="number" onclick="appendNumber('3')">3</button>
+
+      <button class="number zero" onclick="appendNumber('0')">
+        0
+      </button>
+
+      <button class="number" onclick="appendNumber('.')">
+        .
+      </button>
+
+      <button class="equals" onclick="compute()">
+        =
+      </button>
 
     </section>
 
   </main>
 
-  <!-- Settings -->
-  <div id="settingsPanel" class="settings-panel hidden">
+
+  <!-- SETTINGS PANEL -->
+  <div
+    id="settingsPanel"
+    class="settings-panel hidden"
+  >
 
     <div class="settings-content">
 
       <div class="settings-header">
+
         <h2>Settings</h2>
 
         <button
@@ -135,27 +229,111 @@
         >
           ×
         </button>
+
       </div>
 
-      <!-- Theme -->
-      <label for="themeSelect">
-        Calculator Theme
-      </label>
 
-      <select id="themeSelect">
-        <option value="blue">Blue</option>
-        <option value="purple">Purple</option>
-        <option value="green">Green</option>
-        <option value="red">Red</option>
-        <option value="orange">Orange</option>
-      </select>
+      <!-- THEME -->
+      <div class="setting-group">
 
-      <!-- Vibration -->
+        <label for="themeSelect">
+          Calculator Theme
+        </label>
+
+        <select id="themeSelect">
+
+          <option value="blue">
+            🔵 Ocean Blue
+          </option>
+
+          <option value="purple">
+            🟣 Royal Purple
+          </option>
+
+          <option value="green">
+            🟢 Emerald
+          </option>
+
+          <option value="red">
+            🔴 Ruby Red
+          </option>
+
+          <option value="pink">
+            🌸 Rose Pink
+          </option>
+
+          <option value="blush">
+            💗 Blush
+          </option>
+
+          <option value="lavender">
+            💜 Lavender
+          </option>
+
+          <option value="orchid">
+            🌷 Orchid
+          </option>
+
+          <option value="peach">
+            🍑 Peach
+          </option>
+
+          <option value="mint">
+            🌿 Mint
+          </option>
+
+          <option value="coral">
+            🌹 Coral
+          </option>
+
+          <option value="champagne">
+            ✨ Champagne
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- NUMBER BUTTON COLOR -->
+      <div class="setting-group">
+
+        <label for="numberColorSelect">
+          Number Button Color
+        </label>
+
+        <select id="numberColorSelect">
+
+          <option value="theme">
+            Match Theme
+          </option>
+
+          <option value="dark">
+            Dark
+          </option>
+
+          <option value="light">
+            Light
+          </option>
+
+          <option value="soft">
+            Soft
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- VIBRATION -->
       <div class="setting-row">
 
-        <span>Button Vibration</span>
+        <span>
+          Button Vibration
+        </span>
 
         <label class="switch">
+
           <input
             type="checkbox"
             id="vibrationToggle"
@@ -163,6 +341,7 @@
           >
 
           <span class="slider"></span>
+
         </label>
 
       </div>
@@ -170,6 +349,7 @@
     </div>
 
   </div>
+
 
   <script src="./script.js"></script>
 
