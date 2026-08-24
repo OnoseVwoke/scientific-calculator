@@ -1,143 +1,148 @@
-let currentOperand = '0';
-let previousOperand = '';
+let currentOperand = "0";
+let previousOperand = "";
 let operation = undefined;
+
 let shouldResetScreen = false;
+let angleMode = "DEG";
 
-const currentDisplay = document.getElementById('current');
-const previousDisplay = document.getElementById('previous');
+let history = JSON.parse(
+  localStorage.getItem("calculatorHistory") || "[]"
+);
 
 
-// ===============================
+// =========================================
+// ELEMENTS
+// =========================================
+
+const currentDisplay =
+  document.getElementById("current");
+
+const previousDisplay =
+  document.getElementById("previous");
+
+const angleModeButton =
+  document.getElementById("angleMode");
+
+const historyPanel =
+  document.getElementById("historyPanel");
+
+const historyList =
+  document.getElementById("historyList");
+
+
+// =========================================
 // DISPLAY
-// ===============================
+// =========================================
 
 function updateDisplay() {
-  currentDisplay.innerText = currentOperand;
+
+  currentDisplay.innerText =
+    currentOperand || "0";
 
   if (operation !== undefined) {
-    previousDisplay.innerText = `${previousOperand} ${operation}`;
+
+    previousDisplay.innerText =
+      `${previousOperand} ${operation}`;
+
   } else {
-    previousDisplay.innerText = '';
+
+    previousDisplay.innerText =
+      previousOperand || "";
+
   }
+
 }
 
 
-// ===============================
-// NUMBER INPUT
-// ===============================
+// =========================================
+// NUMBER FORMATTING
+// =========================================
+
+function formatNumber(value) {
+
+  if (!Number.isFinite(value)) {
+    return "Error";
+  }
+
+  const rounded =
+    Number.parseFloat(
+      Number(value).toPrecision(12)
+    );
+
+  return rounded.toString();
+}
+
+
+// =========================================
+// APPEND NUMBER
+// =========================================
 
 function appendNumber(number) {
-  // Prevent multiple decimal points
-  if (number === '.' && currentOperand.includes('.')) {
-    return;
-  }
 
-  // Start a new number after an operation
   if (shouldResetScreen) {
-    currentOperand = number === '.' ? '0.' : number;
+
+    currentOperand =
+      number === "."
+        ? "0."
+        : number;
+
     shouldResetScreen = false;
+
     updateDisplay();
+
     return;
   }
 
-  // Prevent leading zero
-  if (currentOperand === '0' && number !== '.') {
+
+  if (
+    number === "." &&
+    currentOperand.includes(".")
+  ) {
+    return;
+  }
+
+
+  if (
+    currentOperand === "0" &&
+    number !== "."
+  ) {
+
     currentOperand = number;
+
   } else {
+
     currentOperand += number;
+
   }
 
   updateDisplay();
 }
 
 
-// ===============================
+// =========================================
 // CONSTANTS
-// ===============================
+// =========================================
 
-function appendConst(constant) {
-  if (constant === 'π') {
-    currentOperand = Math.PI.toString();
+function appendConstant(constant) {
+
+  const value =
+    constant === "π"
+      ? Math.PI
+      : Math.E;
+
+  if (
+    currentOperand !== "0" &&
+    !shouldResetScreen
+  ) {
+
+    currentOperand += value.toString();
+
+  } else {
+
+    currentOperand =
+      value.toString();
+
   }
-
-  if (constant === 'e') {
-    currentOperand = Math.E.toString();
-  }
-
-  shouldResetScreen = true;
-  updateDisplay();
-}
-
-
-// ===============================
-// SCIENTIFIC FUNCTIONS
-// ===============================
-
-function scientificOp(type) {
-  let value = parseFloat(currentOperand);
-
-  if (isNaN(value)) {
-    return;
-  }
-
-  switch (type) {
-
-    case 'sin':
-      // Degrees
-      value = Math.sin(value * (Math.PI / 180));
-      break;
-
-    case 'cos':
-      // Degrees
-      value = Math.cos(value * (Math.PI / 180));
-      break;
-
-    case 'tan':
-      // Degrees
-      value = Math.tan(value * (Math.PI / 180));
-      break;
-
-    case 'sqrt':
-      if (value < 0) {
-        alert('Invalid input: square root of a negative number.');
-        return;
-      }
-
-      value = Math.sqrt(value);
-      break;
-
-    case 'pow2':
-      value = Math.pow(value, 2);
-      break;
-
-    case 'log':
-      if (value <= 0) {
-        alert('Invalid input: log requires a number greater than 0.');
-        return;
-      }
-
-      value = Math.log10(value);
-      break;
-
-    case 'ln':
-      if (value <= 0) {
-        alert('Invalid input: ln requires a number greater than 0.');
-        return;
-      }
-
-      value = Math.log(value);
-      break;
-
-    case 'exp':
-      value = Math.exp(value);
-      break;
-
-    default:
-      return;
-  }
-
-  // Avoid displaying unnecessary floating-point artifacts
-  currentOperand = formatResult(value);
 
   shouldResetScreen = true;
 
@@ -145,204 +150,652 @@ function scientificOp(type) {
 }
 
 
-// ===============================
+// =========================================
 // OPERATORS
-// ===============================
+// =========================================
 
 function chooseOperator(op) {
-  if (currentOperand === '') {
+
+  if (
+    currentOperand === "" ||
+    currentOperand === "Error"
+  ) {
     return;
   }
 
-  // If an operation already exists,
-  // calculate it first.
-  if (previousOperand !== '' && operation !== undefined) {
+
+  if (previousOperand !== "") {
     compute();
   }
 
-  previousOperand = currentOperand;
+
   operation = op;
-  currentOperand = '';
+
+  previousOperand =
+    currentOperand;
+
+  currentOperand = "";
+
   shouldResetScreen = false;
 
   updateDisplay();
 }
 
 
-// ===============================
-// CALCULATE RESULT
-// ===============================
+// =========================================
+// CALCULATE
+// =========================================
 
 function compute() {
-  if (operation === undefined) {
+
+  const prev =
+    parseFloat(previousOperand);
+
+  const current =
+    parseFloat(currentOperand);
+
+
+  if (
+    Number.isNaN(prev) ||
+    Number.isNaN(current) ||
+    operation === undefined
+  ) {
     return;
   }
 
-  const prev = parseFloat(previousOperand);
-  const current = parseFloat(currentOperand);
 
-  if (isNaN(prev) || isNaN(current)) {
-    return;
-  }
+  let result;
 
-  let computation;
 
   switch (operation) {
 
-    case '+':
-      computation = prev + current;
+    case "+":
+      result = prev + current;
       break;
 
-    case '-':
-      computation = prev - current;
+
+    case "−":
+      result = prev - current;
       break;
 
-    case '×':
-      computation = prev * current;
+
+    case "×":
+      result = prev * current;
       break;
 
-    case '÷':
+
+    case "÷":
+
       if (current === 0) {
-        alert('Cannot divide by zero.');
+        showError("Cannot divide by zero");
         return;
       }
 
-      computation = prev / current;
+      result = prev / current;
+
       break;
+
 
     default:
       return;
   }
 
-  currentOperand = formatResult(computation);
 
-  previousOperand = '';
+  const expression =
+    `${previousOperand} ${operation} ${currentOperand}`;
+
+
+  currentOperand =
+    formatNumber(result);
+
+  addHistory(
+    expression,
+    currentOperand
+  );
+
+
+  previousOperand = "";
+
   operation = undefined;
+
   shouldResetScreen = true;
 
   updateDisplay();
 }
 
 
-// ===============================
-// FORMAT RESULTS
-// ===============================
+// =========================================
+// SCIENTIFIC FUNCTIONS
+// =========================================
 
-function formatResult(value) {
-  if (!Number.isFinite(value)) {
-    return 'Error';
+function scientificOp(type) {
+
+  let value =
+    parseFloat(currentOperand);
+
+
+  if (
+    Number.isNaN(value) ||
+    currentOperand === "Error"
+  ) {
+    return;
   }
 
-  // Prevent long floating-point results
-  if (Math.abs(value) >= 1e12 || (Math.abs(value) > 0 && Math.abs(value) < 1e-9)) {
-    return value.toExponential(10);
+
+  let result;
+
+
+  switch (type) {
+
+    case "sin":
+
+      result = Math.sin(
+        toRadians(value)
+      );
+
+      break;
+
+
+    case "cos":
+
+      result = Math.cos(
+        toRadians(value)
+      );
+
+      break;
+
+
+    case "tan":
+
+      result = Math.tan(
+        toRadians(value)
+      );
+
+      break;
+
+
+    case "sqrt":
+
+      if (value < 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      result = Math.sqrt(value);
+
+      break;
+
+
+    case "pow2":
+
+      result = Math.pow(value, 2);
+
+      break;
+
+
+    case "log":
+
+      if (value <= 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      result = Math.log10(value);
+
+      break;
+
+
+    case "ln":
+
+      if (value <= 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      result = Math.log(value);
+
+      break;
+
+
+    case "exp":
+
+      result = Math.exp(value);
+
+      break;
+
+
+    default:
+      return;
   }
 
-  return parseFloat(value.toPrecision(12)).toString();
+
+  const expression =
+    `${type}(${currentOperand})`;
+
+
+  currentOperand =
+    formatNumber(result);
+
+
+  addHistory(
+    expression,
+    currentOperand
+  );
+
+
+  shouldResetScreen = true;
+
+  updateDisplay();
 }
 
 
-// ===============================
+// =========================================
+// ANGLE CONVERSION
+// =========================================
+
+function toRadians(value) {
+
+  if (angleMode === "RAD") {
+    return value;
+  }
+
+  return value * Math.PI / 180;
+}
+
+
+// =========================================
+// DEG / RAD
+// =========================================
+
+function toggleAngleMode() {
+
+  angleMode =
+    angleMode === "DEG"
+      ? "RAD"
+      : "DEG";
+
+
+  angleModeButton.innerText =
+    angleMode;
+
+}
+
+
+// =========================================
+// SIGN
+// =========================================
+
+function toggleSign() {
+
+  if (
+    currentOperand === "0" ||
+    currentOperand === "Error"
+  ) {
+    return;
+  }
+
+
+  currentOperand =
+    currentOperand.startsWith("-")
+      ? currentOperand.slice(1)
+      : "-" + currentOperand;
+
+
+  updateDisplay();
+}
+
+
+// =========================================
+// PERCENTAGE
+// =========================================
+
+function percentage() {
+
+  const value =
+    parseFloat(currentOperand);
+
+
+  if (Number.isNaN(value)) {
+    return;
+  }
+
+
+  currentOperand =
+    formatNumber(value / 100);
+
+  shouldResetScreen = true;
+
+  updateDisplay();
+}
+
+
+// =========================================
+// PARENTHESES
+// =========================================
+
+function appendParenthesis(value) {
+
+  if (shouldResetScreen) {
+
+    currentOperand = value;
+
+    shouldResetScreen = false;
+
+  } else {
+
+    if (currentOperand === "0") {
+      currentOperand = value;
+    } else {
+      currentOperand += value;
+    }
+
+  }
+
+  updateDisplay();
+}
+
+
+// =========================================
+// ERROR
+// =========================================
+
+function showError(message) {
+
+  currentOperand = "Error";
+
+  previousOperand = message;
+
+  operation = undefined;
+
+  shouldResetScreen = true;
+
+  updateDisplay();
+}
+
+
+// =========================================
 // CLEAR
-// ===============================
+// =========================================
 
 function clearAll() {
-  currentOperand = '0';
-  previousOperand = '';
+
+  currentOperand = "0";
+
+  previousOperand = "";
+
   operation = undefined;
+
   shouldResetScreen = false;
 
   updateDisplay();
 }
 
 
-// ===============================
+// =========================================
 // DELETE
-// ===============================
+// =========================================
 
 function deleteNumber() {
-  if (shouldResetScreen) {
+
+  if (
+    shouldResetScreen ||
+    currentOperand === "Error"
+  ) {
     return;
   }
 
-  if (currentOperand === '0') {
-    return;
+
+  if (currentOperand.length <= 1) {
+
+    currentOperand = "0";
+
+  } else {
+
+    currentOperand =
+      currentOperand.slice(0, -1);
+
   }
 
-  currentOperand = currentOperand.slice(0, -1);
-
-  if (currentOperand === '' || currentOperand === '-') {
-    currentOperand = '0';
-  }
 
   updateDisplay();
 }
 
 
-// ===============================
+// =========================================
+// HISTORY
+// =========================================
+
+function addHistory(
+  expression,
+  result
+) {
+
+  history.unshift({
+    expression,
+    result,
+    time: Date.now()
+  });
+
+
+  history =
+    history.slice(0, 30);
+
+
+  localStorage.setItem(
+    "calculatorHistory",
+    JSON.stringify(history)
+  );
+
+
+  renderHistory();
+}
+
+
+// =========================================
+// RENDER HISTORY
+// =========================================
+
+function renderHistory() {
+
+  if (!historyList) {
+    return;
+  }
+
+
+  if (history.length === 0) {
+
+    historyList.innerHTML =
+      "<p>No calculations yet.</p>";
+
+    return;
+  }
+
+
+  historyList.innerHTML =
+    history.map(item => `
+
+      <button
+        class="history-item"
+        type="button"
+        onclick="useHistoryResult('${escapeHtml(item.result)}')"
+      >
+
+        <span>
+          ${escapeHtml(item.expression)}
+        </span>
+
+        <strong>
+          ${escapeHtml(item.result)}
+        </strong>
+
+      </button>
+
+    `).join("");
+}
+
+
+// =========================================
+// HISTORY RESULT
+// =========================================
+
+function useHistoryResult(value) {
+
+  currentOperand = value;
+
+  shouldResetScreen = true;
+
+  updateDisplay();
+
+  toggleHistory();
+}
+
+
+// =========================================
+// CLEAR HISTORY
+// =========================================
+
+function clearHistory() {
+
+  history = [];
+
+  localStorage.removeItem(
+    "calculatorHistory"
+  );
+
+  renderHistory();
+}
+
+
+// =========================================
+// TOGGLE HISTORY
+// =========================================
+
+function toggleHistory() {
+
+  historyPanel.hidden =
+    !historyPanel.hidden;
+
+
+  if (!historyPanel.hidden) {
+    renderHistory();
+  }
+}
+
+
+// =========================================
+// ESCAPE HTML
+// =========================================
+
+function escapeHtml(value) {
+
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+// =========================================
 // KEYBOARD SUPPORT
-// ===============================
+// =========================================
 
-window.addEventListener('keydown', event => {
+window.addEventListener(
+  "keydown",
+  event => {
 
-  const key = event.key;
+    const key = event.key;
 
-  // Numbers and decimal
-  if ((key >= '0' && key <= '9') || key === '.') {
-    event.preventDefault();
-    appendNumber(key);
-    return;
+
+    if (
+      key >= "0" &&
+      key <= "9"
+    ) {
+
+      appendNumber(key);
+
+    }
+
+
+    else if (key === ".") {
+
+      appendNumber(".");
+
+    }
+
+
+    else if (key === "+") {
+
+      chooseOperator("+");
+
+    }
+
+
+    else if (key === "-") {
+
+      chooseOperator("−");
+
+    }
+
+
+    else if (
+      key === "*" ||
+      key.toLowerCase() === "x"
+    ) {
+
+      chooseOperator("×");
+
+    }
+
+
+    else if (key === "/") {
+
+      event.preventDefault();
+
+      chooseOperator("÷");
+
+    }
+
+
+    else if (
+      key === "Enter" ||
+      key === "="
+    ) {
+
+      compute();
+
+    }
+
+
+    else if (key === "Backspace") {
+
+      deleteNumber();
+
+    }
+
+
+    else if (key === "Escape") {
+
+      clearAll();
+
+    }
+
+
+    else if (key === "%") {
+
+      percentage();
+
+    }
+
   }
-
-  // Operators
-  if (key === '+') {
-    event.preventDefault();
-    chooseOperator('+');
-    return;
-  }
-
-  if (key === '-') {
-    event.preventDefault();
-    chooseOperator('-');
-    return;
-  }
-
-  if (key === '*') {
-    event.preventDefault();
-    chooseOperator('×');
-    return;
-  }
-
-  if (key === '/') {
-    event.preventDefault();
-    chooseOperator('÷');
-    return;
-  }
-
-  // Calculate
-  if (key === 'Enter' || key === '=') {
-    event.preventDefault();
-    compute();
-    return;
-  }
-
-  // Delete
-  if (key === 'Backspace') {
-    event.preventDefault();
-    deleteNumber();
-    return;
-  }
-
-  // Clear
-  if (key === 'Escape' || key === 'Delete') {
-    event.preventDefault();
-    clearAll();
-  }
-});
+);
 
 
-// ===============================
-// INITIALIZE DISPLAY
-// ===============================
+// =========================================
+// INITIALIZE
+// =========================================
+
+renderHistory();
 
 updateDisplay();

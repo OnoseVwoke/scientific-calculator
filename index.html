@@ -3,408 +3,417 @@
 <head>
   <meta charset="UTF-8">
 
-  <!-- Mobile viewport -->
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   >
 
-  <!-- App title -->
   <title>Scientific Calculator</title>
 
-  <!-- =========================================
-       PWA MANIFEST
-       ========================================= -->
-  <link rel="manifest" href="./manifest.json">
+  <!-- PWA -->
+  <link rel="manifest" href="/scientific-calculator/manifest.json">
 
-  <!-- Android / Chrome -->
   <meta name="theme-color" content="#0f172a">
   <meta name="background-color" content="#0f172a">
+
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Calculator">
 
-  <!-- =========================================
-       iOS / iPhone / iPad
-       ========================================= -->
+  <!-- iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta
     name="apple-mobile-web-app-status-bar-style"
     content="black-translucent"
   >
-  <meta
-    name="apple-mobile-web-app-title"
-    content="Calculator"
-  >
+  <meta name="apple-mobile-web-app-title" content="Calculator">
 
-  <!-- =========================================
-       APP ICONS
-       ========================================= -->
-
-  <!-- Browser favicon -->
+  <!-- Icons -->
   <link
     rel="icon"
     type="image/png"
     sizes="192x192"
-    href="./icon-192.png"
+    href="/scientific-calculator/icon-192.png"
   >
 
   <link
     rel="icon"
     type="image/png"
     sizes="512x512"
-    href="./icon-512.png"
+    href="/scientific-calculator/icon-512.png"
   >
 
-  <!-- Android / iOS home screen -->
   <link
     rel="apple-touch-icon"
     sizes="192x192"
-    href="./icon-192.png"
+    href="/scientific-calculator/icon-192.png"
   >
 
-  <!-- =========================================
-       STYLESHEET
-       ========================================= -->
   <link rel="stylesheet" href="./style.css">
-
 </head>
 
 <body>
 
-  <!-- =========================================
-       CALCULATOR
-       ========================================= -->
+<main class="calculator">
 
-  <main class="calculator">
+  <!-- DISPLAY -->
+  <section class="display">
 
-    <!-- Display -->
-    <section
-      class="display"
-      aria-label="Calculator display"
+    <div class="display-top">
+      <button
+        id="angleMode"
+        class="mode-button"
+        type="button"
+        onclick="toggleAngleMode()"
+      >
+        DEG
+      </button>
+
+      <button
+        id="historyButton"
+        class="mode-button"
+        type="button"
+        onclick="toggleHistory()"
+      >
+        HISTORY
+      </button>
+    </div>
+
+    <div
+      id="previous"
+      class="previous-operand"
+    ></div>
+
+    <div
+      id="current"
+      class="current-operand"
+      aria-live="polite"
     >
+      0
+    </div>
 
-      <div
-        id="previous"
-        class="previous-operand"
-        aria-label="Previous calculation"
-      ></div>
-
-      <div
-        id="current"
-        class="current-operand"
-        aria-label="Current value"
-        aria-live="polite"
-      >0</div>
-
-    </section>
+  </section>
 
 
-    <!-- =========================================
-         BUTTONS
-         ========================================= -->
+  <!-- HISTORY -->
+  <aside
+    id="historyPanel"
+    class="history-panel"
+    hidden
+  >
 
-    <section
-      class="buttons"
-      aria-label="Calculator buttons"
+    <div class="history-header">
+      <strong>History</strong>
+
+      <button
+        type="button"
+        onclick="clearHistory()"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div id="historyList"></div>
+
+  </aside>
+
+
+  <!-- BUTTONS -->
+  <section class="buttons">
+
+    <!-- Scientific -->
+
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('sin')"
     >
+      sin
+    </button>
 
-      <!-- Scientific Row 1 -->
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('cos')"
+    >
+      cos
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('sin')"
-        aria-label="Sine"
-      >
-        sin
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('tan')"
+    >
+      tan
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('cos')"
-        aria-label="Cosine"
-      >
-        cos
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('sqrt')"
+    >
+      √
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('tan')"
-        aria-label="Tangent"
-      >
-        tan
-      </button>
-
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('sqrt')"
-        aria-label="Square root"
-      >
-        √
-      </button>
-
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('pow2')"
-        aria-label="Square"
-      >
-        x²
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('pow2')"
+    >
+      x²
+    </button>
 
 
-      <!-- Scientific Row 2 -->
+    <!-- Scientific row 2 -->
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('log')"
-        aria-label="Logarithm"
-      >
-        log
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('log')"
+    >
+      log
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('ln')"
-        aria-label="Natural logarithm"
-      >
-        ln
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('ln')"
+    >
+      ln
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="scientificOp('exp')"
-        aria-label="Exponential"
-      >
-        eˣ
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="scientificOp('exp')"
+    >
+      eˣ
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="appendConst('π')"
-        aria-label="Pi"
-      >
-        π
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="appendConstant('π')"
+    >
+      π
+    </button>
 
-      <button
-        type="button"
-        class="scientific"
-        onclick="appendConst('e')"
-        aria-label="Euler's number"
-      >
-        e
-      </button>
+    <button
+      class="scientific"
+      type="button"
+      onclick="appendConstant('e')"
+    >
+      e
+    </button>
 
 
-      <!-- Standard Row 1 -->
+    <!-- Controls -->
 
-      <button
-        type="button"
-        class="clear"
-        onclick="clearAll()"
-        aria-label="Clear calculator"
-      >
-        AC
-      </button>
+    <button
+      class="clear"
+      type="button"
+      onclick="clearAll()"
+    >
+      AC
+    </button>
 
-      <button
-        type="button"
-        class="delete"
-        onclick="deleteNumber()"
-        aria-label="Delete"
-      >
-        DEL
-      </button>
+    <button
+      class="delete"
+      type="button"
+      onclick="deleteNumber()"
+    >
+      DEL
+    </button>
 
-      <button
-        type="button"
-        class="operator"
-        onclick="chooseOperator('÷')"
-        aria-label="Divide"
-      >
-        ÷
-      </button>
+    <button
+      class="operator"
+      type="button"
+      onclick="chooseOperator('÷')"
+    >
+      ÷
+    </button>
 
-      <button
-        type="button"
-        class="operator"
-        onclick="chooseOperator('×')"
-        aria-label="Multiply"
-      >
-        ×
-      </button>
+    <button
+      class="operator"
+      type="button"
+      onclick="chooseOperator('×')"
+    >
+      ×
+    </button>
 
-      <button
-        type="button"
-        class="operator"
-        onclick="chooseOperator('-')"
-        aria-label="Subtract"
-      >
-        −
-      </button>
+    <button
+      class="operator"
+      type="button"
+      onclick="chooseOperator('−')"
+    >
+      −
+    </button>
 
 
-      <!-- Standard Row 2 -->
+    <!-- Row -->
 
-      <button
-        type="button"
-        onclick="appendNumber('7')"
-      >
-        7
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('7')"
+    >
+      7
+    </button>
 
-      <button
-        type="button"
-        onclick="appendNumber('8')"
-      >
-        8
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('8')"
+    >
+      8
+    </button>
 
-      <button
-        type="button"
-        onclick="appendNumber('9')"
-      >
-        9
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('9')"
+    >
+      9
+    </button>
 
-      <button
-        type="button"
-        class="operator"
-        onclick="chooseOperator('+')"
-        aria-label="Add"
-      >
-        +
-      </button>
+    <button
+      class="operator"
+      type="button"
+      onclick="chooseOperator('+')"
+    >
+      +
+    </button>
 
-      <button
-        type="button"
-        class="operator span-two-vert"
-        onclick="compute()"
-        aria-label="Equals"
-      >
-        =
-      </button>
+    <button
+      class="operator span-two-vert"
+      type="button"
+      onclick="compute()"
+    >
+      =
+    </button>
 
 
-      <!-- Standard Row 3 -->
+    <!-- Row -->
 
-      <button
-        type="button"
-        onclick="appendNumber('4')"
-      >
-        4
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('4')"
+    >
+      4
+    </button>
 
-      <button
-        type="button"
-        onclick="appendNumber('5')"
-      >
-        5
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('5')"
+    >
+      5
+    </button>
 
-      <button
-        type="button"
-        onclick="appendNumber('6')"
-      >
-        6
-      </button>
+    <button
+      type="button"
+      onclick="appendNumber('6')"
+    >
+      6
+    </button>
 
-      <button
-        type="button"
-        onclick="appendNumber('.')"
-        aria-label="Decimal point"
-      >
-        .
-      </button>
-
-
-      <!-- Standard Row 4 -->
-
-      <button
-        type="button"
-        onclick="appendNumber('1')"
-      >
-        1
-      </button>
-
-      <button
-        type="button"
-        onclick="appendNumber('2')"
-      >
-        2
-      </button>
-
-      <button
-        type="button"
-        onclick="appendNumber('3')"
-      >
-        3
-      </button>
-
-      <button
-        type="button"
-        onclick="appendNumber('0')"
-      >
-        0
-      </button>
-
-    </section>
-
-  </main>
+    <button
+      type="button"
+      onclick="appendNumber('.')"
+    >
+      .
+    </button>
 
 
-  <!-- =========================================
-       CALCULATOR JAVASCRIPT
-       ========================================= -->
+    <!-- Row -->
 
-  <script src="./script.js"></script>
+    <button
+      type="button"
+      onclick="appendNumber('1')"
+    >
+      1
+    </button>
+
+    <button
+      type="button"
+      onclick="appendNumber('2')"
+    >
+      2
+    </button>
+
+    <button
+      type="button"
+      onclick="appendNumber('3')"
+    >
+      3
+    </button>
+
+    <button
+      type="button"
+      onclick="appendNumber('0')"
+    >
+      0
+    </button>
 
 
-  <!-- =========================================
-       PWA SERVICE WORKER
-       ========================================= -->
+    <!-- Extra controls -->
 
-  <script>
-    if ('serviceWorker' in navigator) {
+    <button
+      type="button"
+      onclick="toggleSign()"
+    >
+      ±
+    </button>
 
-      window.addEventListener('load', async () => {
+    <button
+      type="button"
+      onclick="percentage()"
+    >
+      %
+    </button>
 
-        try {
+    <button
+      type="button"
+      onclick="appendParenthesis('(')"
+    >
+      (
+    </button>
 
-          const registration =
-            await navigator.serviceWorker.register(
-              './service-worker.js',
-              {
-                scope: './'
-              }
-            );
+    <button
+      type="button"
+      onclick="appendParenthesis(')')"
+    >
+      )
+    </button>
 
-          console.log(
-            'Scientific Calculator PWA registered:',
-            registration.scope
-          );
+  </section>
 
-        } catch (error) {
+</main>
 
-          console.error(
-            'Scientific Calculator Service Worker registration failed:',
-            error
-          );
 
+<script src="./script.js"></script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+
+      navigator.serviceWorker.register(
+        "/scientific-calculator/service-worker.js",
+        {
+          scope: "/scientific-calculator/"
         }
-
+      )
+      .then(registration => {
+        console.log(
+          "Service Worker registered:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error(
+          "Service Worker registration failed:",
+          error
+        );
       });
 
-    }
-  </script>
+    });
+  }
+</script>
 
 </body>
 </html>
