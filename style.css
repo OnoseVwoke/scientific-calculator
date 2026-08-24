@@ -1,0 +1,103 @@
+* {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #0f172a;
+  margin: 0;
+  padding: 10px;
+}
+
+.calculator {
+  background-color: #1e293b;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  max-width: 440px;
+}
+
+.display {
+  background-color: #0f172a;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  text-align: right;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+.previous-operand {
+  color: #94a3b8;
+  font-size: 14px;
+  min-height: 18px;
+}
+
+.current-operand {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: bold;
+  min-height: 40px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+button {
+  border: none;
+  background-color: #334155;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 16px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+button:hover {
+  background-color: #475569;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+button.scientific {
+  background-color: #3b82f6;
+  font-size: 15px;
+}
+
+button.scientific:hover {
+  background-color: #2563eb;
+}
+
+button.operator {
+  background-color: #0ea5e9;
+}
+
+button.operator:hover {
+  background-color: #0284c7;
+}
+
+button.clear, button.delete {
+  background-color: #ef4444;
+}
+
+button.clear:hover, button.delete:hover {
+  background-color: #dc2626;
+}
+
+button.span-two-vert {
+  grid-row: span 3;
+  background-color: #0ea5e9;
+}

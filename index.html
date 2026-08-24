@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scientific Calculator</title>
+
+  <!-- PWA Metadata & Manifest Link -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="display">
+      <div id="previous" class="previous-operand"></div>
+      <div id="current" class="current-operand">0</div>
+    </div>
+    
+    <div class="buttons">
+      <!-- Scientific Row 1 -->
+      <button class="scientific" onclick="scientificOp('sin')">sin</button>
+      <button class="scientific" onclick="scientificOp('cos')">cos</button>
+      <button class="scientific" onclick="scientificOp('tan')">tan</button>
+      <button class="scientific" onclick="scientificOp('sqrt')">√</button>
+      <button class="scientific" onclick="scientificOp('pow2')">x²</button>
+
+      <!-- Scientific Row 2 -->
+      <button class="scientific" onclick="scientificOp('log')">log</button>
+      <button class="scientific" onclick="scientificOp('ln')">ln</button>
+      <button class="scientific" onclick="scientificOp('exp')">eˣ</button>
+      <button class="scientific" onclick="appendConst('π')">π</button>
+      <button class="scientific" onclick="appendConst('e')">e</button>
+
+      <!-- Standard Row 1 -->
+      <button class="clear" onclick="clearAll()">AC</button>
+      <button class="delete" onclick="deleteNumber()">DEL</button>
+      <button class="operator" onclick="chooseOperator('÷')">÷</button>
+      <button class="operator" onclick="chooseOperator('×')">×</button>
+      <button class="operator" onclick="chooseOperator('-')">-</button>
+
+      <!-- Standard Row 2 -->
+      <button onclick="appendNumber('7')">7</button>
+      <button onclick="appendNumber('8')">8</button>
+      <button onclick="appendNumber('9')">9</button>
+      <button class="operator" onclick="chooseOperator('+')">+</button>
+      <button class="operator span-two-vert" onclick="compute()">=</button>
+
+      <!-- Standard Row 3 -->
+      <button onclick="appendNumber('4')">4</button>
+      <button onclick="appendNumber('5')">5</button>
+      <button onclick="appendNumber('6')">6</button>
+      <button onclick="appendNumber('.')">.</button>
+
+      <!-- Standard Row 4 -->
+      <button onclick="appendNumber('1')">1</button>
+      <button onclick="appendNumber('2')">2</button>
+      <button onclick="appendNumber('3')">3</button>
+      <button onclick="appendNumber('0')">0</button>
+    </div>
+  </div>
+
+  <!-- JS Link -->
+  <script src="script.js"></script>
+</body>
+</html>
