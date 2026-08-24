@@ -153,6 +153,8 @@ window.addEventListener('keydown', e => {
 // PWA Service Worker Registration
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+    navigator.serviceWorker.register('/scientific-calculator/sw.js', { scope: '/scientific-calculator/' })
+      .then(reg => console.log('SW Registered successfully:', reg))
+      .catch(err => console.log('SW Registration failed:', err));
   });
 }

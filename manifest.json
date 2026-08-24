@@ -2,15 +2,21 @@
   "id": "/scientific-calculator/",
   "name": "Scientific Calculator",
   "short_name": "Calculator",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/scientific-calculator/index.html",
+  "scope": "/scientific-calculator/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "https://via.placeholder.com/192/0f172a/ffffff.png?text=Calc",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://via.placeholder.com/512/0f172a/ffffff.png?text=Calc",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

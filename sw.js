@@ -1,10 +1,10 @@
-const CACHE_NAME = 'calc-pwa-v2';
+const CACHE_NAME = 'calc-pwa-v3';
 const ASSETS = [
-  './',
-  './index.html',
-  './style.css',
-  './script.js',
-  './manifest.json'
+  '/scientific-calculator/',
+  '/scientific-calculator/index.html',
+  '/scientific-calculator/style.css',
+  '/scientific-calculator/script.js',
+  '/scientific-calculator/manifest.json'
 ];
 
 self.addEventListener('install', e => {
