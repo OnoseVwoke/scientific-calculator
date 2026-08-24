@@ -1,90 +1,60 @@
 let currentOperand = "0";
 let previousOperand = "";
 let operation = undefined;
-
 let shouldResetScreen = false;
-let angleMode = "DEG";
 
-let history = JSON.parse(
-  localStorage.getItem("calculatorHistory") || "[]"
-);
+const currentDisplay = document.getElementById("current");
+const previousDisplay = document.getElementById("previous");
 
+const settingsButton = document.getElementById("settingsButton");
+const closeSettings = document.getElementById("closeSettings");
+const settingsPanel = document.getElementById("settingsPanel");
 
-// =========================================
-// ELEMENTS
-// =========================================
-
-const currentDisplay =
-  document.getElementById("current");
-
-const previousDisplay =
-  document.getElementById("previous");
-
-const angleModeButton =
-  document.getElementById("angleMode");
-
-const historyPanel =
-  document.getElementById("historyPanel");
-
-const historyList =
-  document.getElementById("historyList");
+const themeSelect = document.getElementById("themeSelect");
+const vibrationToggle = document.getElementById("vibrationToggle");
 
 
-// =========================================
-// DISPLAY
-// =========================================
+/* =========================
+   DISPLAY
+========================= */
 
 function updateDisplay() {
-
-  currentDisplay.innerText =
-    currentOperand || "0";
+  currentDisplay.textContent = currentOperand;
 
   if (operation !== undefined) {
-
-    previousDisplay.innerText =
+    previousDisplay.textContent =
       `${previousOperand} ${operation}`;
-
   } else {
-
-    previousDisplay.innerText =
-      previousOperand || "";
-
+    previousDisplay.textContent = "";
   }
-
 }
 
 
-// =========================================
-// NUMBER FORMATTING
-// =========================================
+/* =========================
+   VIBRATION
+========================= */
 
-function formatNumber(value) {
+function vibrate() {
+  const enabled =
+    localStorage.getItem("calculatorVibration") !== "false";
 
-  if (!Number.isFinite(value)) {
-    return "Error";
+  if (enabled && "vibrate" in navigator) {
+    navigator.vibrate(20);
   }
-
-  const rounded =
-    Number.parseFloat(
-      Number(value).toPrecision(12)
-    );
-
-  return rounded.toString();
 }
 
 
-// =========================================
-// APPEND NUMBER
-// =========================================
+/* =========================
+   NUMBERS
+========================= */
 
 function appendNumber(number) {
 
-  if (shouldResetScreen) {
+  vibrate();
 
+  if (shouldResetScreen) {
     currentOperand =
-      number === "."
-        ? "0."
-        : number;
+      number === "." ? "0." : number;
 
     shouldResetScreen = false;
 
@@ -93,55 +63,37 @@ function appendNumber(number) {
     return;
   }
 
-
-  if (
-    number === "." &&
-    currentOperand.includes(".")
-  ) {
+  if (number === "." && currentOperand.includes(".")) {
     return;
   }
-
 
   if (
     currentOperand === "0" &&
     number !== "."
   ) {
-
     currentOperand = number;
-
   } else {
-
     currentOperand += number;
-
   }
 
   updateDisplay();
 }
 
 
-// =========================================
-// CONSTANTS
-// =========================================
+/* =========================
+   CONSTANTS
+========================= */
 
-function appendConstant(constant) {
+function appendConst(constant) {
 
-  const value =
-    constant === "π"
-      ? Math.PI
-      : Math.E;
+  vibrate();
 
-  if (
-    currentOperand !== "0" &&
-    !shouldResetScreen
-  ) {
+  if (constant === "π") {
+    currentOperand = Math.PI.toString();
+  }
 
-    currentOperand += value.toString();
-
-  } else {
-
-    currentOperand =
-      value.toString();
-
+  if (constant === "e") {
+    currentOperand = Math.E.toString();
   }
 
   shouldResetScreen = true;
@@ -150,29 +102,170 @@ function appendConstant(constant) {
 }
 
 
-// =========================================
-// OPERATORS
-// =========================================
+/* =========================
+   PARENTHESES
+========================= */
 
-function chooseOperator(op) {
+function appendParenthesis(parenthesis) {
 
-  if (
-    currentOperand === "" ||
-    currentOperand === "Error"
-  ) {
+  vibrate();
+
+  if (shouldResetScreen) {
+    currentOperand = parenthesis;
+    shouldResetScreen = false;
+    updateDisplay();
     return;
   }
 
+  if (currentOperand === "0") {
+    currentOperand = parenthesis;
+  } else {
+    currentOperand += parenthesis;
+  }
+
+  updateDisplay();
+}
+
+
+/* =========================
+   SCIENTIFIC OPERATIONS
+========================= */
+
+function scientificOp(type) {
+
+  vibrate();
+
+  let value = parseFloat(currentOperand);
+
+  if (isNaN(value)) {
+    showError("Invalid input");
+    return;
+  }
+
+  switch (type) {
+
+    case "sin":
+      value = Math.sin(
+        value * (Math.PI / 180)
+      );
+      break;
+
+    case "cos":
+      value = Math.cos(
+        value * (Math.PI / 180)
+      );
+      break;
+
+    case "tan":
+      value = Math.tan(
+        value * (Math.PI / 180)
+      );
+      break;
+
+    case "sqrt":
+
+      if (value < 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      value = Math.sqrt(value);
+      break;
+
+    case "pow2":
+      value = Math.pow(value, 2);
+      break;
+
+    case "log":
+
+      if (value <= 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      value = Math.log10(value);
+      break;
+
+    case "ln":
+
+      if (value <= 0) {
+        showError("Invalid input");
+        return;
+      }
+
+      value = Math.log(value);
+      break;
+
+    case "exp":
+      value = Math.exp(value);
+      break;
+
+    case "percent":
+      value = value / 100;
+      break;
+
+    case "factorial":
+
+      if (
+        value < 0 ||
+        !Number.isInteger(value) ||
+        value > 170
+      ) {
+        showError("Invalid factorial");
+        return;
+      }
+
+      value = factorial(value);
+      break;
+  }
+
+  currentOperand = formatNumber(value);
+
+  shouldResetScreen = true;
+
+  updateDisplay();
+}
+
+
+/* =========================
+   FACTORIAL
+========================= */
+
+function factorial(number) {
+
+  if (number === 0 || number === 1) {
+    return 1;
+  }
+
+  let result = 1;
+
+  for (let i = 2; i <= number; i++) {
+    result *= i;
+  }
+
+  return result;
+}
+
+
+/* =========================
+   OPERATORS
+========================= */
+
+function chooseOperator(op) {
+
+  vibrate();
+
+  if (currentOperand === "") {
+    return;
+  }
 
   if (previousOperand !== "") {
     compute();
   }
 
-
   operation = op;
 
-  previousOperand =
-    currentOperand;
+  previousOperand = currentOperand;
 
   currentOperand = "";
 
@@ -182,47 +275,40 @@ function chooseOperator(op) {
 }
 
 
-// =========================================
-// CALCULATE
-// =========================================
+/* =========================
+   CALCULATE
+========================= */
 
 function compute() {
 
-  const prev =
-    parseFloat(previousOperand);
+  vibrate();
 
-  const current =
-    parseFloat(currentOperand);
-
+  const prev = parseFloat(previousOperand);
+  const current = parseFloat(currentOperand);
 
   if (
-    Number.isNaN(prev) ||
-    Number.isNaN(current) ||
+    isNaN(prev) ||
+    isNaN(current) ||
     operation === undefined
   ) {
     return;
   }
 
-
-  let result;
-
+  let computation;
 
   switch (operation) {
 
     case "+":
-      result = prev + current;
+      computation = prev + current;
       break;
 
-
-    case "−":
-      result = prev - current;
+    case "-":
+      computation = prev - current;
       break;
-
 
     case "×":
-      result = prev * current;
+      computation = prev * current;
       break;
-
 
     case "÷":
 
@@ -231,28 +317,14 @@ function compute() {
         return;
       }
 
-      result = prev / current;
-
+      computation = prev / current;
       break;
-
 
     default:
       return;
   }
 
-
-  const expression =
-    `${previousOperand} ${operation} ${currentOperand}`;
-
-
-  currentOperand =
-    formatNumber(result);
-
-  addHistory(
-    expression,
-    currentOperand
-  );
-
+  currentOperand = formatNumber(computation);
 
   previousOperand = "";
 
@@ -264,442 +336,257 @@ function compute() {
 }
 
 
-// =========================================
-// SCIENTIFIC FUNCTIONS
-// =========================================
-
-function scientificOp(type) {
-
-  let value =
-    parseFloat(currentOperand);
-
-
-  if (
-    Number.isNaN(value) ||
-    currentOperand === "Error"
-  ) {
-    return;
-  }
-
-
-  let result;
-
-
-  switch (type) {
-
-    case "sin":
-
-      result = Math.sin(
-        toRadians(value)
-      );
-
-      break;
-
-
-    case "cos":
-
-      result = Math.cos(
-        toRadians(value)
-      );
-
-      break;
-
-
-    case "tan":
-
-      result = Math.tan(
-        toRadians(value)
-      );
-
-      break;
-
-
-    case "sqrt":
-
-      if (value < 0) {
-        showError("Invalid input");
-        return;
-      }
-
-      result = Math.sqrt(value);
-
-      break;
-
-
-    case "pow2":
-
-      result = Math.pow(value, 2);
-
-      break;
-
-
-    case "log":
-
-      if (value <= 0) {
-        showError("Invalid input");
-        return;
-      }
-
-      result = Math.log10(value);
-
-      break;
-
-
-    case "ln":
-
-      if (value <= 0) {
-        showError("Invalid input");
-        return;
-      }
-
-      result = Math.log(value);
-
-      break;
-
-
-    case "exp":
-
-      result = Math.exp(value);
-
-      break;
-
-
-    default:
-      return;
-  }
-
-
-  const expression =
-    `${type}(${currentOperand})`;
-
-
-  currentOperand =
-    formatNumber(result);
-
-
-  addHistory(
-    expression,
-    currentOperand
-  );
-
-
-  shouldResetScreen = true;
-
-  updateDisplay();
-}
-
-
-// =========================================
-// ANGLE CONVERSION
-// =========================================
-
-function toRadians(value) {
-
-  if (angleMode === "RAD") {
-    return value;
-  }
-
-  return value * Math.PI / 180;
-}
-
-
-// =========================================
-// DEG / RAD
-// =========================================
-
-function toggleAngleMode() {
-
-  angleMode =
-    angleMode === "DEG"
-      ? "RAD"
-      : "DEG";
-
-
-  angleModeButton.innerText =
-    angleMode;
-
-}
-
-
-// =========================================
-// SIGN
-// =========================================
+/* =========================
+   SIGN
+========================= */
 
 function toggleSign() {
 
-  if (
-    currentOperand === "0" ||
-    currentOperand === "Error"
-  ) {
+  vibrate();
+
+  if (currentOperand === "0") {
     return;
   }
 
-
-  currentOperand =
-    currentOperand.startsWith("-")
-      ? currentOperand.slice(1)
-      : "-" + currentOperand;
-
-
-  updateDisplay();
-}
-
-
-// =========================================
-// PERCENTAGE
-// =========================================
-
-function percentage() {
-
-  const value =
-    parseFloat(currentOperand);
-
-
-  if (Number.isNaN(value)) {
-    return;
-  }
-
-
-  currentOperand =
-    formatNumber(value / 100);
-
-  shouldResetScreen = true;
-
-  updateDisplay();
-}
-
-
-// =========================================
-// PARENTHESES
-// =========================================
-
-function appendParenthesis(value) {
-
-  if (shouldResetScreen) {
-
-    currentOperand = value;
-
-    shouldResetScreen = false;
-
+  if (currentOperand.startsWith("-")) {
+    currentOperand =
+      currentOperand.substring(1);
   } else {
-
-    if (currentOperand === "0") {
-      currentOperand = value;
-    } else {
-      currentOperand += value;
-    }
-
+    currentOperand =
+      "-" + currentOperand;
   }
 
   updateDisplay();
 }
 
 
-// =========================================
-// ERROR
-// =========================================
-
-function showError(message) {
-
-  currentOperand = "Error";
-
-  previousOperand = message;
-
-  operation = undefined;
-
-  shouldResetScreen = true;
-
-  updateDisplay();
-}
-
-
-// =========================================
-// CLEAR
-// =========================================
+/* =========================
+   CLEAR
+========================= */
 
 function clearAll() {
 
+  vibrate();
+
   currentOperand = "0";
-
   previousOperand = "";
-
   operation = undefined;
-
   shouldResetScreen = false;
 
   updateDisplay();
 }
 
 
-// =========================================
-// DELETE
-// =========================================
+/* =========================
+   DELETE
+========================= */
 
 function deleteNumber() {
 
-  if (
-    shouldResetScreen ||
-    currentOperand === "Error"
-  ) {
+  vibrate();
+
+  if (shouldResetScreen) {
     return;
   }
 
-
-  if (currentOperand.length <= 1) {
-
-    currentOperand = "0";
-
-  } else {
-
-    currentOperand =
-      currentOperand.slice(0, -1);
-
+  if (currentOperand === "0") {
+    return;
   }
 
+  currentOperand =
+    currentOperand.slice(0, -1);
+
+  if (currentOperand === "") {
+    currentOperand = "0";
+  }
 
   updateDisplay();
 }
 
 
-// =========================================
-// HISTORY
-// =========================================
+/* =========================
+   ERROR
+========================= */
 
-function addHistory(
-  expression,
-  result
-) {
+function showError(message) {
 
-  history.unshift({
-    expression,
-    result,
-    time: Date.now()
-  });
+  currentOperand = message;
 
+  previousOperand = "";
 
-  history =
-    history.slice(0, 30);
-
-
-  localStorage.setItem(
-    "calculatorHistory",
-    JSON.stringify(history)
-  );
-
-
-  renderHistory();
-}
-
-
-// =========================================
-// RENDER HISTORY
-// =========================================
-
-function renderHistory() {
-
-  if (!historyList) {
-    return;
-  }
-
-
-  if (history.length === 0) {
-
-    historyList.innerHTML =
-      "<p>No calculations yet.</p>";
-
-    return;
-  }
-
-
-  historyList.innerHTML =
-    history.map(item => `
-
-      <button
-        class="history-item"
-        type="button"
-        onclick="useHistoryResult('${escapeHtml(item.result)}')"
-      >
-
-        <span>
-          ${escapeHtml(item.expression)}
-        </span>
-
-        <strong>
-          ${escapeHtml(item.result)}
-        </strong>
-
-      </button>
-
-    `).join("");
-}
-
-
-// =========================================
-// HISTORY RESULT
-// =========================================
-
-function useHistoryResult(value) {
-
-  currentOperand = value;
+  operation = undefined;
 
   shouldResetScreen = true;
 
   updateDisplay();
-
-  toggleHistory();
 }
 
 
-// =========================================
-// CLEAR HISTORY
-// =========================================
+/* =========================
+   NUMBER FORMAT
+========================= */
 
-function clearHistory() {
+function formatNumber(number) {
 
-  history = [];
+  if (!Number.isFinite(number)) {
+    return "Error";
+  }
 
-  localStorage.removeItem(
-    "calculatorHistory"
+  return Number(
+    number.toPrecision(12)
+  ).toString();
+}
+
+
+/* =========================
+   SETTINGS
+========================= */
+
+settingsButton.addEventListener(
+  "click",
+  () => {
+
+    vibrate();
+
+    settingsPanel.classList.remove("hidden");
+  }
+);
+
+
+closeSettings.addEventListener(
+  "click",
+  () => {
+
+    vibrate();
+
+    settingsPanel.classList.add("hidden");
+  }
+);
+
+
+settingsPanel.addEventListener(
+  "click",
+  event => {
+
+    if (event.target === settingsPanel) {
+      settingsPanel.classList.add("hidden");
+    }
+  }
+);
+
+
+/* =========================
+   THEMES
+========================= */
+
+const themes = {
+
+  blue: {
+    accent: "#3b82f6",
+    operator: "#0ea5e9"
+  },
+
+  purple: {
+    accent: "#8b5cf6",
+    operator: "#7c3aed"
+  },
+
+  green: {
+    accent: "#10b981",
+    operator: "#059669"
+  },
+
+  red: {
+    accent: "#ef4444",
+    operator: "#dc2626"
+  },
+
+  orange: {
+    accent: "#f97316",
+    operator: "#ea580c"
+  }
+
+};
+
+
+function applyTheme(theme) {
+
+  const selected =
+    themes[theme] || themes.blue;
+
+  document.documentElement.style.setProperty(
+    "--accent",
+    selected.accent
   );
 
-  renderHistory();
+  document.documentElement.style.setProperty(
+    "--operator",
+    selected.operator
+  );
+
+  localStorage.setItem(
+    "calculatorTheme",
+    theme
+  );
 }
 
 
-// =========================================
-// TOGGLE HISTORY
-// =========================================
+themeSelect.addEventListener(
+  "change",
+  () => {
 
-function toggleHistory() {
+    vibrate();
 
-  historyPanel.hidden =
-    !historyPanel.hidden;
-
-
-  if (!historyPanel.hidden) {
-    renderHistory();
+    applyTheme(themeSelect.value);
   }
+);
+
+
+/* =========================
+   VIBRATION SETTING
+========================= */
+
+vibrationToggle.addEventListener(
+  "change",
+  () => {
+
+    localStorage.setItem(
+      "calculatorVibration",
+      vibrationToggle.checked
+    );
+
+    if (vibrationToggle.checked) {
+      navigator.vibrate?.(40);
+    }
+  }
+);
+
+
+/* =========================
+   LOAD SETTINGS
+========================= */
+
+function loadSettings() {
+
+  const savedTheme =
+    localStorage.getItem("calculatorTheme") ||
+    "blue";
+
+  const savedVibration =
+    localStorage.getItem("calculatorVibration");
+
+  themeSelect.value = savedTheme;
+
+  vibrationToggle.checked =
+    savedVibration !== "false";
+
+  applyTheme(savedTheme);
 }
 
 
-// =========================================
-// ESCAPE HTML
-// =========================================
-
-function escapeHtml(value) {
-
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-
-// =========================================
-// KEYBOARD SUPPORT
-// =========================================
+/* =========================
+   KEYBOARD
+========================= */
 
 window.addEventListener(
   "keydown",
@@ -707,95 +594,101 @@ window.addEventListener(
 
     const key = event.key;
 
-
     if (
       key >= "0" &&
       key <= "9"
     ) {
-
       appendNumber(key);
-
     }
-
 
     else if (key === ".") {
-
       appendNumber(".");
-
     }
-
 
     else if (key === "+") {
-
       chooseOperator("+");
-
     }
-
 
     else if (key === "-") {
-
-      chooseOperator("−");
-
+      chooseOperator("-");
     }
 
-
-    else if (
-      key === "*" ||
-      key.toLowerCase() === "x"
-    ) {
-
+    else if (key === "*") {
       chooseOperator("×");
-
     }
-
 
     else if (key === "/") {
-
-      event.preventDefault();
-
       chooseOperator("÷");
-
     }
 
+    else if (key === "(") {
+      appendParenthesis("(");
+    }
+
+    else if (key === ")") {
+      appendParenthesis(")");
+    }
 
     else if (
       key === "Enter" ||
       key === "="
     ) {
-
       compute();
-
     }
-
 
     else if (key === "Backspace") {
-
       deleteNumber();
-
     }
-
 
     else if (key === "Escape") {
-
       clearAll();
-
-    }
-
-
-    else if (key === "%") {
-
-      percentage();
-
     }
 
   }
 );
 
 
-// =========================================
-// INITIALIZE
-// =========================================
+/* =========================
+   SERVICE WORKER
+========================= */
 
-renderHistory();
+if ("serviceWorker" in navigator) {
 
+  window.addEventListener(
+    "load",
+    () => {
+
+      navigator.serviceWorker
+        .register("./service-worker.js", {
+          scope: "./"
+        })
+
+        .then(registration => {
+
+          console.log(
+            "PWA Service Worker registered:",
+            registration.scope
+          );
+
+        })
+
+        .catch(error => {
+
+          console.error(
+            "Service Worker registration failed:",
+            error
+          );
+
+        });
+
+    }
+  );
+}
+
+
+/* =========================
+   START
+========================= */
+
+loadSettings();
 updateDisplay();

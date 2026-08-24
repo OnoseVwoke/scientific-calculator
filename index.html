@@ -11,7 +11,7 @@
   <title>Scientific Calculator</title>
 
   <!-- PWA -->
-  <link rel="manifest" href="/scientific-calculator/manifest.json">
+  <link rel="manifest" href="./manifest.json">
 
   <meta name="theme-color" content="#0f172a">
   <meta name="background-color" content="#0f172a">
@@ -21,399 +21,157 @@
 
   <!-- iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta
-    name="apple-mobile-web-app-status-bar-style"
-    content="black-translucent"
-  >
   <meta name="apple-mobile-web-app-title" content="Calculator">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- Icons -->
-  <link
-    rel="icon"
-    type="image/png"
-    sizes="192x192"
-    href="/scientific-calculator/icon-192.png"
-  >
-
-  <link
-    rel="icon"
-    type="image/png"
-    sizes="512x512"
-    href="/scientific-calculator/icon-512.png"
-  >
-
-  <link
-    rel="apple-touch-icon"
-    sizes="192x192"
-    href="/scientific-calculator/icon-192.png"
-  >
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-<main class="calculator">
+  <main class="calculator">
 
-  <!-- DISPLAY -->
-  <section class="display">
-
-    <div class="display-top">
-      <button
-        id="angleMode"
-        class="mode-button"
-        type="button"
-        onclick="toggleAngleMode()"
-      >
-        DEG
-      </button>
+    <!-- Header -->
+    <header class="app-header">
+      <h1>Scientific Calculator</h1>
 
       <button
-        id="historyButton"
-        class="mode-button"
+        id="settingsButton"
+        class="settings-button"
         type="button"
-        onclick="toggleHistory()"
+        aria-label="Open settings"
       >
-        HISTORY
+        ⚙
       </button>
-    </div>
+    </header>
 
-    <div
-      id="previous"
-      class="previous-operand"
-    ></div>
+    <!-- Display -->
+    <section class="display">
 
-    <div
-      id="current"
-      class="current-operand"
-      aria-live="polite"
-    >
-      0
-    </div>
+      <div
+        id="previous"
+        class="previous-operand"
+      ></div>
 
-  </section>
-
-
-  <!-- HISTORY -->
-  <aside
-    id="historyPanel"
-    class="history-panel"
-    hidden
-  >
-
-    <div class="history-header">
-      <strong>History</strong>
-
-      <button
-        type="button"
-        onclick="clearHistory()"
+      <div
+        id="current"
+        class="current-operand"
       >
-        Clear
-      </button>
+        0
+      </div>
+
+    </section>
+
+    <!-- Calculator Buttons -->
+    <section class="buttons">
+
+      <!-- Scientific -->
+      <button class="scientific" onclick="scientificOp('sin')">sin</button>
+      <button class="scientific" onclick="scientificOp('cos')">cos</button>
+      <button class="scientific" onclick="scientificOp('tan')">tan</button>
+      <button class="scientific" onclick="scientificOp('sqrt')">√</button>
+      <button class="scientific" onclick="scientificOp('pow2')">x²</button>
+
+      <button class="scientific" onclick="scientificOp('log')">log</button>
+      <button class="scientific" onclick="scientificOp('ln')">ln</button>
+      <button class="scientific" onclick="scientificOp('exp')">eˣ</button>
+      <button class="scientific" onclick="appendConst('π')">π</button>
+      <button class="scientific" onclick="appendConst('e')">e</button>
+
+      <!-- Parentheses -->
+      <button class="function" onclick="appendParenthesis('(')">(</button>
+      <button class="function" onclick="appendParenthesis(')')">)</button>
+      <button class="function" onclick="toggleSign()">±</button>
+      <button class="function" onclick="scientificOp('percent')">%</button>
+      <button class="function" onclick="scientificOp('factorial')">x!</button>
+
+      <!-- Controls -->
+      <button class="clear" onclick="clearAll()">AC</button>
+      <button class="delete" onclick="deleteNumber()">DEL</button>
+      <button class="operator" onclick="chooseOperator('÷')">÷</button>
+      <button class="operator" onclick="chooseOperator('×')">×</button>
+      <button class="operator" onclick="chooseOperator('-')">−</button>
+
+      <!-- Numbers -->
+      <button onclick="appendNumber('7')">7</button>
+      <button onclick="appendNumber('8')">8</button>
+      <button onclick="appendNumber('9')">9</button>
+      <button class="operator" onclick="chooseOperator('+')">+</button>
+
+      <button onclick="appendNumber('4')">4</button>
+      <button onclick="appendNumber('5')">5</button>
+      <button onclick="appendNumber('6')">6</button>
+
+      <button onclick="appendNumber('1')">1</button>
+      <button onclick="appendNumber('2')">2</button>
+      <button onclick="appendNumber('3')">3</button>
+
+      <button onclick="appendNumber('0')" class="zero">0</button>
+      <button onclick="appendNumber('.')">.</button>
+
+      <button class="equals" onclick="compute()">=</button>
+
+    </section>
+
+  </main>
+
+  <!-- Settings -->
+  <div id="settingsPanel" class="settings-panel hidden">
+
+    <div class="settings-content">
+
+      <div class="settings-header">
+        <h2>Settings</h2>
+
+        <button
+          id="closeSettings"
+          type="button"
+          class="close-settings"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Theme -->
+      <label for="themeSelect">
+        Calculator Theme
+      </label>
+
+      <select id="themeSelect">
+        <option value="blue">Blue</option>
+        <option value="purple">Purple</option>
+        <option value="green">Green</option>
+        <option value="red">Red</option>
+        <option value="orange">Orange</option>
+      </select>
+
+      <!-- Vibration -->
+      <div class="setting-row">
+
+        <span>Button Vibration</span>
+
+        <label class="switch">
+          <input
+            type="checkbox"
+            id="vibrationToggle"
+            checked
+          >
+
+          <span class="slider"></span>
+        </label>
+
+      </div>
+
     </div>
 
-    <div id="historyList"></div>
+  </div>
 
-  </aside>
-
-
-  <!-- BUTTONS -->
-  <section class="buttons">
-
-    <!-- Scientific -->
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('sin')"
-    >
-      sin
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('cos')"
-    >
-      cos
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('tan')"
-    >
-      tan
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('sqrt')"
-    >
-      √
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('pow2')"
-    >
-      x²
-    </button>
-
-
-    <!-- Scientific row 2 -->
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('log')"
-    >
-      log
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('ln')"
-    >
-      ln
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="scientificOp('exp')"
-    >
-      eˣ
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="appendConstant('π')"
-    >
-      π
-    </button>
-
-    <button
-      class="scientific"
-      type="button"
-      onclick="appendConstant('e')"
-    >
-      e
-    </button>
-
-
-    <!-- Controls -->
-
-    <button
-      class="clear"
-      type="button"
-      onclick="clearAll()"
-    >
-      AC
-    </button>
-
-    <button
-      class="delete"
-      type="button"
-      onclick="deleteNumber()"
-    >
-      DEL
-    </button>
-
-    <button
-      class="operator"
-      type="button"
-      onclick="chooseOperator('÷')"
-    >
-      ÷
-    </button>
-
-    <button
-      class="operator"
-      type="button"
-      onclick="chooseOperator('×')"
-    >
-      ×
-    </button>
-
-    <button
-      class="operator"
-      type="button"
-      onclick="chooseOperator('−')"
-    >
-      −
-    </button>
-
-
-    <!-- Row -->
-
-    <button
-      type="button"
-      onclick="appendNumber('7')"
-    >
-      7
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('8')"
-    >
-      8
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('9')"
-    >
-      9
-    </button>
-
-    <button
-      class="operator"
-      type="button"
-      onclick="chooseOperator('+')"
-    >
-      +
-    </button>
-
-    <button
-      class="operator span-two-vert"
-      type="button"
-      onclick="compute()"
-    >
-      =
-    </button>
-
-
-    <!-- Row -->
-
-    <button
-      type="button"
-      onclick="appendNumber('4')"
-    >
-      4
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('5')"
-    >
-      5
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('6')"
-    >
-      6
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('.')"
-    >
-      .
-    </button>
-
-
-    <!-- Row -->
-
-    <button
-      type="button"
-      onclick="appendNumber('1')"
-    >
-      1
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('2')"
-    >
-      2
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('3')"
-    >
-      3
-    </button>
-
-    <button
-      type="button"
-      onclick="appendNumber('0')"
-    >
-      0
-    </button>
-
-
-    <!-- Extra controls -->
-
-    <button
-      type="button"
-      onclick="toggleSign()"
-    >
-      ±
-    </button>
-
-    <button
-      type="button"
-      onclick="percentage()"
-    >
-      %
-    </button>
-
-    <button
-      type="button"
-      onclick="appendParenthesis('(')"
-    >
-      (
-    </button>
-
-    <button
-      type="button"
-      onclick="appendParenthesis(')')"
-    >
-      )
-    </button>
-
-  </section>
-
-</main>
-
-
-<script src="./script.js"></script>
-
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-
-      navigator.serviceWorker.register(
-        "/scientific-calculator/service-worker.js",
-        {
-          scope: "/scientific-calculator/"
-        }
-      )
-      .then(registration => {
-        console.log(
-          "Service Worker registered:",
-          registration.scope
-        );
-      })
-      .catch(error => {
-        console.error(
-          "Service Worker registration failed:",
-          error
-        );
-      });
-
-    });
-  }
-</script>
+  <script src="./script.js"></script>
 
 </body>
 </html>
