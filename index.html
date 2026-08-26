@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
   <meta charset="UTF-8">
 
   <meta
@@ -45,31 +47,63 @@
   >
 
   <link rel="stylesheet" href="./style.css">
+
 </head>
+
 
 <body>
 
   <main class="calculator">
 
     <!-- HEADER -->
+
     <header class="app-header">
 
-      <h1>Scientific Calculator</h1>
+      <div class="app-title">
+        <span>Scientific Calculator</span>
+      </div>
 
-      <button
-        id="settingsButton"
-        class="settings-button"
-        type="button"
-        aria-label="Open settings"
-      >
-        ⚙
-      </button>
+      <div class="header-actions">
+
+        <button
+          id="voiceButton"
+          class="header-button"
+          type="button"
+          aria-label="Voice calculator"
+        >
+          🎙️
+        </button>
+
+        <button
+          id="settingsButton"
+          class="header-button"
+          type="button"
+          aria-label="Settings"
+        >
+          ⚙
+        </button>
+
+      </div>
 
     </header>
 
 
+    <!-- VOICE STATUS -->
+
+    <div
+      id="voiceStatus"
+      class="voice-status hidden"
+    >
+      Listening...
+    </div>
+
+
     <!-- DISPLAY -->
-    <section class="display">
+
+    <section
+      class="display"
+      aria-label="Calculator display"
+    >
 
       <div
         id="previous"
@@ -87,121 +121,261 @@
 
 
     <!-- BUTTONS -->
+
     <section class="buttons">
 
+
       <!-- SCIENTIFIC -->
-      <button class="scientific" onclick="scientificOp('sin')">
+
+      <button
+        class="scientific"
+        onclick="appendFunction('sin')"
+      >
         sin
       </button>
 
-      <button class="scientific" onclick="scientificOp('cos')">
+      <button
+        class="scientific"
+        onclick="appendFunction('cos')"
+      >
         cos
       </button>
 
-      <button class="scientific" onclick="scientificOp('tan')">
+      <button
+        class="scientific"
+        onclick="appendFunction('tan')"
+      >
         tan
       </button>
 
-      <button class="scientific" onclick="scientificOp('sqrt')">
+      <button
+        class="scientific"
+        onclick="appendFunction('sqrt')"
+      >
         √
       </button>
 
-      <button class="scientific" onclick="scientificOp('pow2')">
+      <button
+        class="scientific"
+        onclick="appendPower()"
+      >
         x²
       </button>
 
 
-      <button class="scientific" onclick="scientificOp('log')">
+      <!-- SCIENTIFIC 2 -->
+
+      <button
+        class="scientific"
+        onclick="appendFunction('log')"
+      >
         log
       </button>
 
-      <button class="scientific" onclick="scientificOp('ln')">
+      <button
+        class="scientific"
+        onclick="appendFunction('ln')"
+      >
         ln
       </button>
 
-      <button class="scientific" onclick="scientificOp('exp')">
+      <button
+        class="scientific"
+        onclick="appendFunction('exp')"
+      >
         eˣ
       </button>
 
-      <button class="scientific" onclick="appendConst('π')">
+      <button
+        class="scientific"
+        onclick="appendConstant('π')"
+      >
         π
       </button>
 
-      <button class="scientific" onclick="appendConst('e')">
+      <button
+        class="scientific"
+        onclick="appendConstant('e')"
+      >
         e
       </button>
 
 
       <!-- FUNCTIONS -->
-      <button class="function" onclick="appendParenthesis('(')">
+
+      <button
+        class="function"
+        onclick="appendParenthesis('(')"
+      >
         (
       </button>
 
-      <button class="function" onclick="appendParenthesis(')')">
+      <button
+        class="function"
+        onclick="appendParenthesis(')')"
+      >
         )
       </button>
 
-      <button class="function" onclick="toggleSign()">
-        ±
-      </button>
-
-      <button class="function" onclick="scientificOp('percent')">
+      <button
+        class="function"
+        onclick="appendOperator('%')"
+      >
         %
       </button>
 
-      <button class="function" onclick="scientificOp('factorial')">
+      <button
+        class="function"
+        onclick="appendFactorial()"
+      >
         x!
       </button>
 
+      <button
+        class="function"
+        onclick="toggleSign()"
+      >
+        ±
+      </button>
 
-      <!-- OPERATORS -->
-      <button class="clear" onclick="clearAll()">
+
+      <!-- CONTROL / OPERATORS -->
+
+      <button
+        class="clear"
+        onclick="clearAll()"
+      >
         AC
       </button>
 
-      <button class="delete" onclick="deleteNumber()">
+      <button
+        class="undo"
+        onclick="undo()"
+      >
+        ↩
+      </button>
+
+      <button
+        class="delete"
+        onclick="deleteNumber()"
+      >
         DEL
       </button>
 
-      <button class="operator" onclick="chooseOperator('÷')">
+      <button
+        class="operator"
+        onclick="appendOperator('÷')"
+      >
         ÷
       </button>
 
-      <button class="operator" onclick="chooseOperator('×')">
+      <button
+        class="operator"
+        onclick="appendOperator('×')"
+      >
         ×
-      </button>
-
-      <button class="operator" onclick="chooseOperator('-')">
-        −
       </button>
 
 
       <!-- NUMBERS -->
-      <button class="number" onclick="appendNumber('7')">7</button>
-      <button class="number" onclick="appendNumber('8')">8</button>
-      <button class="number" onclick="appendNumber('9')">9</button>
 
-      <button class="operator" onclick="chooseOperator('+')">
+      <button
+        class="number"
+        onclick="appendNumber('7')"
+      >
+        7
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('8')"
+      >
+        8
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('9')"
+      >
+        9
+      </button>
+
+      <button
+        class="operator"
+        onclick="appendOperator('-')"
+      >
+        −
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('4')"
+      >
+        4
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('5')"
+      >
+        5
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('6')"
+      >
+        6
+      </button>
+
+      <button
+        class="operator"
+        onclick="appendOperator('+')"
+      >
         +
       </button>
 
-      <button class="number" onclick="appendNumber('4')">4</button>
-      <button class="number" onclick="appendNumber('5')">5</button>
-      <button class="number" onclick="appendNumber('6')">6</button>
 
-      <button class="number" onclick="appendNumber('1')">1</button>
-      <button class="number" onclick="appendNumber('2')">2</button>
-      <button class="number" onclick="appendNumber('3')">3</button>
+      <button
+        class="number"
+        onclick="appendNumber('1')"
+      >
+        1
+      </button>
 
-      <button class="number zero" onclick="appendNumber('0')">
+      <button
+        class="number"
+        onclick="appendNumber('2')"
+      >
+        2
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('3')"
+      >
+        3
+      </button>
+
+      <button
+        class="number"
+        onclick="appendNumber('0')"
+      >
         0
       </button>
 
-      <button class="number" onclick="appendNumber('.')">
+
+      <button
+        class="number"
+        onclick="appendNumber('.')"
+      >
         .
       </button>
 
-      <button class="equals" onclick="compute()">
+      <button
+        class="equals"
+        onclick="compute()"
+      >
         =
       </button>
 
@@ -210,7 +384,8 @@
   </main>
 
 
-  <!-- SETTINGS PANEL -->
+  <!-- SETTINGS -->
+
   <div
     id="settingsPanel"
     class="settings-panel hidden"
@@ -224,8 +399,8 @@
 
         <button
           id="closeSettings"
-          type="button"
           class="close-settings"
+          type="button"
         >
           ×
         </button>
@@ -233,7 +408,6 @@
       </div>
 
 
-      <!-- THEME -->
       <div class="setting-group">
 
         <label for="themeSelect">
@@ -242,60 +416,24 @@
 
         <select id="themeSelect">
 
-          <option value="blue">
-            🔵 Ocean Blue
-          </option>
-
-          <option value="purple">
-            🟣 Royal Purple
-          </option>
-
-          <option value="green">
-            🟢 Emerald
-          </option>
-
-          <option value="red">
-            🔴 Ruby Red
-          </option>
-
-          <option value="pink">
-            🌸 Rose Pink
-          </option>
-
-          <option value="blush">
-            💗 Blush
-          </option>
-
-          <option value="lavender">
-            💜 Lavender
-          </option>
-
-          <option value="orchid">
-            🌷 Orchid
-          </option>
-
-          <option value="peach">
-            🍑 Peach
-          </option>
-
-          <option value="mint">
-            🌿 Mint
-          </option>
-
-          <option value="coral">
-            🌹 Coral
-          </option>
-
-          <option value="champagne">
-            ✨ Champagne
-          </option>
+          <option value="blue">🔵 Ocean Blue</option>
+          <option value="purple">🟣 Royal Purple</option>
+          <option value="green">🟢 Emerald</option>
+          <option value="red">🔴 Ruby Red</option>
+          <option value="pink">🌸 Rose Pink</option>
+          <option value="blush">💗 Blush</option>
+          <option value="lavender">💜 Lavender</option>
+          <option value="orchid">🌷 Orchid</option>
+          <option value="peach">🍑 Peach</option>
+          <option value="mint">🌿 Mint</option>
+          <option value="coral">🌹 Coral</option>
+          <option value="champagne">✨ Champagne</option>
 
         </select>
 
       </div>
 
 
-      <!-- NUMBER BUTTON COLOR -->
       <div class="setting-group">
 
         <label for="numberColorSelect">
@@ -325,12 +463,9 @@
       </div>
 
 
-      <!-- VIBRATION -->
       <div class="setting-row">
 
-        <span>
-          Button Vibration
-        </span>
+        <span>Button Vibration</span>
 
         <label class="switch">
 
@@ -338,6 +473,24 @@
             type="checkbox"
             id="vibrationToggle"
             checked
+          >
+
+          <span class="slider"></span>
+
+        </label>
+
+      </div>
+
+
+      <div class="setting-row">
+
+        <span>Speak Voice Results</span>
+
+        <label class="switch">
+
+          <input
+            type="checkbox"
+            id="voiceResultToggle"
           >
 
           <span class="slider"></span>
@@ -354,4 +507,5 @@
   <script src="./script.js"></script>
 
 </body>
+
 </html>
