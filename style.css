@@ -1,511 +1,784 @@
-<!DOCTYPE html>
-<html lang="en">
+/* =========================================================
+   VWOKE SCIENTIFIC CALCULATOR
+   Responsive PWA stylesheet
+========================================================= */
+
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --display: #020617;
+
+  --number: #f8fafc;
+  --number-bg: #334155;
+
+  --scientific: #3b82f6;
+  --function: #64748b;
+  --operator: #0ea5e9;
+  --equals: #22c55e;
+
+  --danger: #ef4444;
+  --undo: #f59e0b;
+
+  --text: #ffffff;
+  --muted: #94a3b8;
+  --border: rgba(255,255,255,0.08);
+
+  --button-radius: 14px;
+  --button-gap: 8px;
+}
+
+/* =========================================================
+   RESET
+========================================================= */
 
-<head>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+
+  touch-action: manipulation;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+
+  overflow: hidden;
 
-  <meta charset="UTF-8">
+  background: var(--bg);
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-  >
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
 
-  <title>Scientific Calculator</title>
+/* =========================================================
+   BODY
+========================================================= */
 
-  <link rel="manifest" href="./manifest.json">
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
 
-  <meta name="theme-color" content="#0f172a">
-  <meta name="background-color" content="#0f172a">
+  color: var(--text);
+}
 
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="Calculator">
+/* =========================================================
+   CALCULATOR
+========================================================= */
 
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Calculator">
-  <meta
-    name="apple-mobile-web-app-status-bar-style"
-    content="black-translucent"
-  >
+.calculator {
+  width: 100%;
+  max-width: 520px;
+  height: 100dvh;
+  min-height: 100vh;
 
-  <link
-    rel="icon"
-    type="image/png"
-    sizes="192x192"
-    href="./icon-192.png"
-  >
+  display: flex;
+  flex-direction: column;
 
-  <link
-    rel="icon"
-    type="image/png"
-    sizes="512x512"
-    href="./icon-512.png"
-  >
+  background: var(--surface);
 
-  <link
-    rel="apple-touch-icon"
-    href="./icon-192.png"
-  >
+  overflow: hidden;
 
-  <link rel="stylesheet" href="./style.css">
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
 
-</head>
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
 
+/* =========================================================
+   APP HEADER
+========================================================= */
 
-<body>
+.app-header {
+  width: 100%;
 
-  <main class="calculator">
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-    <!-- HEADER -->
+  padding: 6px 2px 10px;
 
-    <header class="app-header">
+  flex-shrink: 0;
+}
 
-      <div class="app-title">
-        <span>Scientific Calculator</span>
-      </div>
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 
-      <div class="header-actions">
+  font-size: 18px;
+  font-weight: 700;
 
-        <button
-          id="voiceButton"
-          class="header-button"
-          type="button"
-          aria-label="Voice calculator"
-        >
-          🎙️
-        </button>
+  color: var(--text);
+}
 
-        <button
-          id="settingsButton"
-          class="header-button"
-          type="button"
-          aria-label="Settings"
-        >
-          ⚙
-        </button>
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
 
-      </div>
+.header-button {
+  width: 38px;
+  height: 38px;
 
-    </header>
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
+  border: 1px solid var(--border);
+  border-radius: 11px;
 
-    <!-- VOICE STATUS -->
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
 
-    <div
-      id="voiceStatus"
-      class="voice-status hidden"
-    >
-      Listening...
-    </div>
+  font-size: 17px;
 
+  cursor: pointer;
 
-    <!-- DISPLAY -->
-
-    <section
-      class="display"
-      aria-label="Calculator display"
-    >
-
-      <div
-        id="previous"
-        class="previous-operand"
-      ></div>
-
-      <div
-        id="current"
-        class="current-operand"
-      >
-        0
-      </div>
-
-    </section>
-
-
-    <!-- BUTTONS -->
-
-    <section class="buttons">
-
-
-      <!-- SCIENTIFIC -->
-
-      <button
-        class="scientific"
-        onclick="appendFunction('sin')"
-      >
-        sin
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('cos')"
-      >
-        cos
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('tan')"
-      >
-        tan
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('sqrt')"
-      >
-        √
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendPower()"
-      >
-        x²
-      </button>
-
-
-      <!-- SCIENTIFIC 2 -->
-
-      <button
-        class="scientific"
-        onclick="appendFunction('log')"
-      >
-        log
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('ln')"
-      >
-        ln
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('exp')"
-      >
-        eˣ
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendConstant('π')"
-      >
-        π
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendConstant('e')"
-      >
-        e
-      </button>
-
-
-      <!-- FUNCTIONS -->
-
-      <button
-        class="function"
-        onclick="appendParenthesis('(')"
-      >
-        (
-      </button>
-
-      <button
-        class="function"
-        onclick="appendParenthesis(')')"
-      >
-        )
-      </button>
-
-      <button
-        class="function"
-        onclick="appendOperator('%')"
-      >
-        %
-      </button>
-
-      <button
-        class="function"
-        onclick="appendFactorial()"
-      >
-        x!
-      </button>
-
-      <button
-        class="function"
-        onclick="toggleSign()"
-      >
-        ±
-      </button>
-
-
-      <!-- CONTROL / OPERATORS -->
-
-      <button
-        class="clear"
-        onclick="clearAll()"
-      >
-        AC
-      </button>
-
-      <button
-        class="undo"
-        onclick="undo()"
-      >
-        ↩
-      </button>
-
-      <button
-        class="delete"
-        onclick="deleteNumber()"
-      >
-        DEL
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('÷')"
-      >
-        ÷
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('×')"
-      >
-        ×
-      </button>
-
-
-      <!-- NUMBERS -->
-
-      <button
-        class="number"
-        onclick="appendNumber('7')"
-      >
-        7
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('8')"
-      >
-        8
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('9')"
-      >
-        9
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('-')"
-      >
-        −
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('4')"
-      >
-        4
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('5')"
-      >
-        5
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('6')"
-      >
-        6
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('+')"
-      >
-        +
-      </button>
-
-
-      <button
-        class="number"
-        onclick="appendNumber('1')"
-      >
-        1
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('2')"
-      >
-        2
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('3')"
-      >
-        3
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('0')"
-      >
-        0
-      </button>
-
-
-      <button
-        class="number"
-        onclick="appendNumber('.')"
-      >
-        .
-      </button>
-
-      <button
-        class="equals"
-        onclick="compute()"
-      >
-        =
-      </button>
-
-    </section>
-
-  </main>
-
-
-  <!-- SETTINGS -->
-
-  <div
-    id="settingsPanel"
-    class="settings-panel hidden"
-  >
-
-    <div class="settings-content">
-
-      <div class="settings-header">
-
-        <h2>Settings</h2>
-
-        <button
-          id="closeSettings"
-          class="close-settings"
-          type="button"
-        >
-          ×
-        </button>
-
-      </div>
-
-
-      <div class="setting-group">
-
-        <label for="themeSelect">
-          Calculator Theme
-        </label>
-
-        <select id="themeSelect">
-
-          <option value="blue">🔵 Ocean Blue</option>
-          <option value="purple">🟣 Royal Purple</option>
-          <option value="green">🟢 Emerald</option>
-          <option value="red">🔴 Ruby Red</option>
-          <option value="pink">🌸 Rose Pink</option>
-          <option value="blush">💗 Blush</option>
-          <option value="lavender">💜 Lavender</option>
-          <option value="orchid">🌷 Orchid</option>
-          <option value="peach">🍑 Peach</option>
-          <option value="mint">🌿 Mint</option>
-          <option value="coral">🌹 Coral</option>
-          <option value="champagne">✨ Champagne</option>
-
-        </select>
-
-      </div>
-
-
-      <div class="setting-group">
-
-        <label for="numberColorSelect">
-          Number Button Color
-        </label>
-
-        <select id="numberColorSelect">
-
-          <option value="theme">
-            Match Theme
-          </option>
-
-          <option value="dark">
-            Dark
-          </option>
-
-          <option value="light">
-            Light
-          </option>
-
-          <option value="soft">
-            Soft
-          </option>
-
-        </select>
-
-      </div>
-
-
-      <div class="setting-row">
-
-        <span>Button Vibration</span>
-
-        <label class="switch">
-
-          <input
-            type="checkbox"
-            id="vibrationToggle"
-            checked
-          >
-
-          <span class="slider"></span>
-
-        </label>
-
-      </div>
-
-
-      <div class="setting-row">
-
-        <span>Speak Voice Results</span>
-
-        <label class="switch">
-
-          <input
-            type="checkbox"
-            id="voiceResultToggle"
-          >
-
-          <span class="slider"></span>
-
-        </label>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <script src="./script.js"></script>
-
-</body>
-
-</html>
+  transition:
+    transform 0.1s ease,
+    background 0.2s ease;
+}
+
+.header-button:active {
+  transform: scale(0.91);
+  background: rgba(255,255,255,0.14);
+}
+
+/* =========================================================
+   VOICE STATUS
+========================================================= */
+
+.voice-status {
+  width: 100%;
+
+  padding: 8px 12px;
+  margin-bottom: 8px;
+
+  border-radius: 10px;
+
+  background: rgba(59,130,246,0.15);
+  border: 1px solid rgba(59,130,246,0.25);
+
+  color: var(--text);
+
+  font-size: 13px;
+  text-align: center;
+
+  flex-shrink: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   DISPLAY
+========================================================= */
+
+.display {
+  width: 100%;
+
+  flex: 1 1 auto;
+  min-height: 130px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  padding: 16px 14px;
+  margin-bottom: 10px;
+
+  border-radius: 18px;
+
+  background: var(--display);
+
+  border: 1px solid var(--border);
+
+  overflow: hidden;
+
+  text-align: right;
+
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+.previous-operand {
+  min-height: 24px;
+
+  margin-bottom: 5px;
+
+  color: var(--muted);
+
+  font-size: clamp(14px, 3.5vw, 19px);
+  line-height: 1.3;
+}
+
+.current-operand {
+  min-height: 48px;
+
+  color: var(--text);
+
+  font-size: clamp(32px, 9vw, 52px);
+  font-weight: 700;
+
+  line-height: 1.05;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: none;
+}
+
+.current-operand::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   BUTTON GRID
+========================================================= */
+
+.buttons {
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  gap: var(--button-gap);
+
+  flex-shrink: 0;
+
+  padding-bottom: 2px;
+}
+
+/* =========================================================
+   ALL BUTTONS
+========================================================= */
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: clamp(45px, 8.5vh, 68px);
+
+  border: none;
+  outline: none;
+
+  border-radius: var(--button-radius);
+
+  background: var(--number-bg);
+  color: var(--number);
+
+  font-family: inherit;
+  font-size: clamp(15px, 4.3vw, 21px);
+  font-weight: 650;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition:
+    transform 0.08s ease,
+    filter 0.15s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+button:hover {
+  filter: brightness(1.12);
+}
+
+button:active {
+  transform: scale(0.94);
+  filter: brightness(0.92);
+}
+
+/* =========================================================
+   NUMBER BUTTONS
+========================================================= */
+
+button.number {
+  background: var(--number-bg);
+  color: var(--number);
+}
+
+/* =========================================================
+   SCIENTIFIC BUTTONS
+========================================================= */
+
+button.scientific {
+  background: var(--scientific);
+  color: #ffffff;
+
+  font-size: clamp(13px, 3.6vw, 17px);
+}
+
+/* =========================================================
+   FUNCTION BUTTONS
+========================================================= */
+
+button.function {
+  background: var(--function);
+  color: #ffffff;
+
+  font-size: clamp(14px, 3.8vw, 18px);
+}
+
+/* =========================================================
+   OPERATORS
+========================================================= */
+
+button.operator {
+  background: var(--operator);
+  color: #ffffff;
+
+  font-size: clamp(18px, 5vw, 24px);
+}
+
+/* =========================================================
+   EQUALS
+========================================================= */
+
+button.equals {
+  background: var(--equals);
+  color: #ffffff;
+
+  font-size: clamp(20px, 5.5vw, 26px);
+}
+
+/* =========================================================
+   CLEAR
+========================================================= */
+
+button.clear {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+/* =========================================================
+   UNDO
+========================================================= */
+
+button.undo {
+  background: var(--undo);
+  color: #ffffff;
+}
+
+/* =========================================================
+   DELETE
+========================================================= */
+
+button.delete {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* =========================================================
+   SETTINGS PANEL
+========================================================= */
+
+.settings-panel {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1000;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  background: rgba(0,0,0,0.6);
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  padding:
+    env(safe-area-inset-top)
+    0
+    env(safe-area-inset-bottom);
+}
+
+.settings-content {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+
+  overflow-y: auto;
+
+  padding: 20px;
+
+  border-radius: 24px 24px 0 0;
+
+  background: var(--surface);
+
+  color: var(--text);
+
+  box-shadow:
+    0 -10px 40px rgba(0,0,0,0.45);
+
+  scrollbar-width: thin;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+}
+
+.settings-header h2 {
+  font-size: 20px;
+}
+
+.close-settings {
+  width: 38px;
+  height: 38px;
+
+  border-radius: 50%;
+
+  border: none;
+
+  background: rgba(255,255,255,0.08);
+  color: var(--text);
+
+  cursor: pointer;
+}
+
+/* =========================================================
+   SETTING GROUPS
+========================================================= */
+
+.setting-group {
+  margin-bottom: 22px;
+}
+
+.setting-group h3 {
+  margin-bottom: 10px;
+
+  font-size: 14px;
+
+  color: var(--muted);
+
+  font-weight: 600;
+}
+
+/* =========================================================
+   SETTING ROW
+========================================================= */
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+/* =========================================================
+   SWITCH
+========================================================= */
+
+.switch {
+  position: relative;
+
+  display: inline-block;
+
+  width: 48px;
+  height: 27px;
+
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+
+  inset: 0;
+
+  border-radius: 30px;
+
+  background: #475569;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.slider::before {
+  content: "";
+
+  position: absolute;
+
+  width: 21px;
+  height: 21px;
+
+  left: 3px;
+  top: 3px;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+  background: #22c55e;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(21px);
+}
+
+/* =========================================================
+   COLOR/THEME OPTIONS
+========================================================= */
+
+.theme-options,
+.color-options {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 9px;
+}
+
+.theme-option,
+.color-option {
+  min-height: 42px;
+
+  border-radius: 10px;
+
+  border: 2px solid transparent;
+
+  cursor: pointer;
+}
+
+.theme-option.active,
+.color-option.active {
+  border-color: #ffffff;
+
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.25);
+}
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+
+  :root {
+    --button-gap: 6px;
+    --button-radius: 11px;
+  }
+
+  .calculator {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .app-header {
+    padding-bottom: 7px;
+  }
+
+  .header-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .display {
+    min-height: 110px;
+
+    padding: 12px;
+
+    margin-bottom: 7px;
+  }
+
+  button {
+    min-height: 43px;
+  }
+
+}
+
+/* =========================================================
+   TALL PHONES
+========================================================= */
+
+@media (min-height: 780px) and (max-width: 600px) {
+
+  .display {
+    min-height: 180px;
+  }
+
+  button {
+    min-height: 57px;
+  }
+
+}
+
+/* =========================================================
+   SHORT PHONES
+========================================================= */
+
+@media (max-height: 650px) {
+
+  .app-header {
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .display {
+    min-height: 85px;
+
+    padding: 9px;
+    margin-bottom: 6px;
+  }
+
+  .previous-operand {
+    font-size: 13px;
+  }
+
+  .current-operand {
+    font-size: clamp(27px, 8vw, 40px);
+  }
+
+  button {
+    min-height: 39px;
+
+    border-radius: 9px;
+  }
+
+}
+
+/* =========================================================
+   TABLETS
+========================================================= */
+
+@media (min-width: 600px) {
+
+  .calculator {
+    padding: 18px;
+  }
+
+  .buttons {
+    gap: 10px;
+  }
+
+  button {
+    min-height: 62px;
+  }
+
+}
+
+/* =========================================================
+   DESKTOP
+========================================================= */
+
+@media (min-width: 900px) {
+
+  body {
+    align-items: center;
+
+    padding: 20px;
+  }
+
+  .calculator {
+    height: min(900px, 95vh);
+
+    border-radius: 28px;
+
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.45);
+  }
+
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+}
+
+/* =========================================================
+   LANDSCAPE PHONE
+========================================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+  body {
+    overflow: auto;
+  }
+
+  .calculator {
+    height: auto;
+    min-height: 100dvh;
+
+    max-width: 850px;
+
+    padding: 8px 14px;
+  }
+
+  .display {
+    min-height: 90px;
+  }
+
+  button {
+    min-height: 42px;
+  }
+
+}
