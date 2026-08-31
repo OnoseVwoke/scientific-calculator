@@ -1,18 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
 
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   >
-
-  <title>Scientific Calculator</title>
-
-  <link rel="manifest" href="./manifest.json">
 
   <meta name="theme-color" content="#0f172a">
   <meta name="background-color" content="#0f172a">
@@ -22,10 +16,9 @@
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Calculator">
-  <meta
-    name="apple-mobile-web-app-status-bar-style"
-    content="black-translucent"
-  >
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <link rel="manifest" href="./manifest.json">
 
   <link
     rel="icon"
@@ -41,491 +34,245 @@
     href="./icon-512.png"
   >
 
-  <link
-    rel="apple-touch-icon"
-    href="./icon-192.png"
-  >
+  <link rel="apple-touch-icon" href="./icon-192.png">
 
   <link rel="stylesheet" href="./style.css">
 
+  <title>Scientific Calculator</title>
 </head>
-
 
 <body>
 
-  <main class="calculator">
+<div class="app">
 
-    <!-- HEADER -->
+  <!-- HEADER -->
+  <header class="app-header">
 
-    <header class="app-header">
-
-      <div class="app-title">
-        <span>Scientific Calculator</span>
+    <div class="app-title">
+      <span class="app-icon">∑</span>
+      <div>
+        <h1>Scientific Calculator</h1>
+        <span id="modeLabel">DEG</span>
       </div>
+    </div>
 
-      <div class="header-actions">
+    <div class="header-actions">
 
-        <button
-          id="voiceButton"
-          class="header-button"
-          type="button"
-          aria-label="Voice calculator"
-        >
-          🎙️
-        </button>
+      <button
+        id="voiceButton"
+        class="header-button voice-button"
+        type="button"
+        aria-label="Voice calculator"
+      >
+        🎤
+      </button>
 
-        <button
-          id="settingsButton"
-          class="header-button"
-          type="button"
-          aria-label="Settings"
-        >
-          ⚙
-        </button>
+      <button
+        id="settingsButton"
+        class="header-button"
+        type="button"
+        aria-label="Settings"
+      >
+        ⚙
+      </button>
 
-      </div>
+    </div>
 
-    </header>
+  </header>
 
 
-    <!-- VOICE STATUS -->
+  <!-- VOICE STATUS -->
+  <div id="voiceStatus" class="voice-status hidden">
+    <span id="voiceDot"></span>
+    <span id="voiceText">Listening...</span>
+  </div>
 
-    <div
-      id="voiceStatus"
-      class="voice-status hidden"
-    >
-      Listening...
+
+  <!-- DISPLAY -->
+  <section class="display">
+
+    <div id="expression" class="expression"></div>
+
+    <div id="result" class="result">0</div>
+
+  </section>
+
+
+  <!-- SCIENTIFIC FUNCTIONS -->
+  <section class="scientific-grid">
+
+    <button data-action="function" data-value="sin">sin</button>
+    <button data-action="function" data-value="cos">cos</button>
+    <button data-action="function" data-value="tan">tan</button>
+    <button data-action="function" data-value="sqrt">√</button>
+
+    <button data-action="function" data-value="log">log</button>
+    <button data-action="function" data-value="ln">ln</button>
+    <button data-action="function" data-value="exp">eˣ</button>
+    <button data-action="constant" data-value="pi">π</button>
+
+  </section>
+
+
+  <!-- EXTRA FUNCTIONS -->
+  <section class="function-grid">
+
+    <button data-action="parenthesis" data-value="(">(</button>
+    <button data-action="parenthesis" data-value=")">)</button>
+    <button data-action="percent">%</button>
+    <button data-action="factorial">x!</button>
+    <button data-action="sign">±</button>
+
+  </section>
+
+
+  <!-- MAIN KEYPAD -->
+  <section class="keypad">
+
+    <button class="clear" data-action="clear">AC</button>
+
+    <button class="undo" data-action="undo">↶</button>
+
+    <button class="delete" data-action="delete">DEL</button>
+
+    <button class="operator" data-value="/">÷</button>
+
+
+    <button class="number" data-value="7">7</button>
+    <button class="number" data-value="8">8</button>
+    <button class="number" data-value="9">9</button>
+    <button class="operator" data-value="*">×</button>
+
+
+    <button class="number" data-value="4">4</button>
+    <button class="number" data-value="5">5</button>
+    <button class="number" data-value="6">6</button>
+    <button class="operator" data-value="-">−</button>
+
+
+    <button class="number" data-value="1">1</button>
+    <button class="number" data-value="2">2</button>
+    <button class="number" data-value="3">3</button>
+    <button class="operator" data-value="+">+</button>
+
+
+    <button class="number zero" data-value="0">0</button>
+    <button class="number" data-value=".">.</button>
+
+    <button class="equals" data-action="equals">=</button>
+
+  </section>
+
+</div>
+
+
+<!-- SETTINGS -->
+<div id="settingsPanel" class="settings-overlay hidden">
+
+  <div class="settings-panel">
+
+    <div class="settings-header">
+      <h2>Calculator Settings</h2>
+
+      <button id="closeSettings" type="button">×</button>
     </div>
 
 
-    <!-- DISPLAY -->
+    <div class="setting-group">
 
-    <section
-      class="display"
-      aria-label="Calculator display"
-    >
+      <h3>Calculator Theme</h3>
 
-      <div
-        id="previous"
-        class="previous-operand"
-      ></div>
+      <div class="theme-grid">
 
-      <div
-        id="current"
-        class="current-operand"
-      >
-        0
-      </div>
+        <button class="theme-option active" data-theme="midnight">
+          Midnight
+        </button>
 
-    </section>
+        <button class="theme-option" data-theme="ocean">
+          Ocean
+        </button>
 
+        <button class="theme-option" data-theme="purple">
+          Purple
+        </button>
 
-    <!-- BUTTONS -->
+        <button class="theme-option" data-theme="rose">
+          Rose
+        </button>
 
-    <section class="buttons">
+        <button class="theme-option" data-theme="pink">
+          Pink
+        </button>
 
-  <!-- ================================
-       SCIENTIFIC FUNCTIONS
-  ================================= -->
+        <button class="theme-option" data-theme="lavender">
+          Lavender
+        </button>
 
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('sin')"
-  >
-    sin
-  </button>
+        <button class="theme-option" data-theme="peach">
+          Peach
+        </button>
 
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('cos')"
-  >
-    cos
-  </button>
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('tan')"
-  >
-    tan
-  </button>
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('sqrt')"
-  >
-    √
-  </button>
-
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('log')"
-  >
-    log
-  </button>
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('ln')"
-  >
-    ln
-  </button>
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendPower()"
-  >
-    x²
-  </button>
-
-  <button
-    type="button"
-    class="scientific"
-    onclick="appendFunction('exp')"
-  >
-    eˣ
-  </button>
-
-
-  <button
-    type="button"
-    class="function"
-    onclick="appendParenthesis('(')"
-  >
-    (
-  </button>
-
-  <button
-    type="button"
-    class="function"
-    onclick="appendParenthesis(')')"
-  >
-    )
-  </button>
-
-  <button
-    type="button"
-    class="function"
-    onclick="appendFactorial()"
-  >
-    x!
-  </button>
-
-  <button
-    type="button"
-    class="function"
-    onclick="appendConstant('π')"
-  >
-    π
-  </button>
-
-
-  <!-- ================================
-       MAIN CONTROLS
-  ================================= -->
-
-  <button
-    type="button"
-    class="clear"
-    onclick="clearAll()"
-  >
-    AC
-  </button>
-
-  <button
-    type="button"
-    class="undo"
-    onclick="undo()"
-  >
-    ↶
-  </button>
-
-  <button
-    type="button"
-    class="delete"
-    onclick="deleteNumber()"
-  >
-    DEL
-  </button>
-
-  <button
-    type="button"
-    class="operator"
-    onclick="appendOperator('÷')"
-  >
-    ÷
-  </button>
-
-
-  <!-- ================================
-       NUMBERS
-  ================================= -->
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('7')"
-  >
-    7
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('8')"
-  >
-    8
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('9')"
-  >
-    9
-  </button>
-
-  <button
-    type="button"
-    class="operator"
-    onclick="appendOperator('×')"
-  >
-    ×
-  </button>
-
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('4')"
-  >
-    4
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('5')"
-  >
-    5
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('6')"
-  >
-    6
-  </button>
-
-  <button
-    type="button"
-    class="operator"
-    onclick="appendOperator('-')"
-  >
-    −
-  </button>
-
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('1')"
-  >
-    1
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('2')"
-  >
-    2
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('3')"
-  >
-    3
-  </button>
-
-  <button
-    type="button"
-    class="operator"
-    onclick="appendOperator('+')"
-  >
-    +
-  </button>
-
-
-  <button
-    type="button"
-    class="function"
-    onclick="toggleSign()"
-  >
-    ±
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('0')"
-  >
-    0
-  </button>
-
-  <button
-    type="button"
-    class="number"
-    onclick="appendNumber('.')"
-  >
-    .
-  </button>
-
-  <button
-    type="button"
-    class="equals"
-    onclick="compute()"
-  >
-    =
-  </button>
-
-</section>
-
-  </main>
-
-
-  <!-- SETTINGS -->
-
-  <div
-    id="settingsPanel"
-    class="settings-panel hidden"
-  >
-
-    <div class="settings-content">
-
-      <div class="settings-header">
-
-        <h2>Settings</h2>
-
-        <button
-          id="closeSettings"
-          class="close-settings"
-          type="button"
-        >
-          ×
+        <button class="theme-option" data-theme="mint">
+          Mint
         </button>
 
       </div>
 
+    </div>
 
-      <div class="setting-group">
 
-        <label for="themeSelect">
-          Calculator Theme
-        </label>
+    <div class="setting-group">
 
-        <select id="themeSelect">
+      <h3>Number Color</h3>
 
-          <option value="blue">🔵 Ocean Blue</option>
-          <option value="purple">🟣 Royal Purple</option>
-          <option value="green">🟢 Emerald</option>
-          <option value="red">🔴 Ruby Red</option>
-          <option value="pink">🌸 Rose Pink</option>
-          <option value="blush">💗 Blush</option>
-          <option value="lavender">💜 Lavender</option>
-          <option value="orchid">🌷 Orchid</option>
-          <option value="peach">🍑 Peach</option>
-          <option value="mint">🌿 Mint</option>
-          <option value="coral">🌹 Coral</option>
-          <option value="champagne">✨ Champagne</option>
+      <div class="color-grid">
 
-        </select>
+        <button data-number-color="white">White</button>
+        <button data-number-color="cyan">Cyan</button>
+        <button data-number-color="pink">Pink</button>
+        <button data-number-color="purple">Purple</button>
+        <button data-number-color="gold">Gold</button>
+        <button data-number-color="green">Green</button>
 
       </div>
 
+    </div>
 
-      <div class="setting-group">
 
-        <label for="numberColorSelect">
-          Number Button Color
-        </label>
+    <div class="setting-row">
 
-        <select id="numberColorSelect">
-
-          <option value="theme">
-            Match Theme
-          </option>
-
-          <option value="dark">
-            Dark
-          </option>
-
-          <option value="light">
-            Light
-          </option>
-
-          <option value="soft">
-            Soft
-          </option>
-
-        </select>
-
+      <div>
+        <strong>Vibration</strong>
+        <small>Vibrate when buttons are pressed</small>
       </div>
 
+      <label class="switch">
+        <input id="vibrationToggle" type="checkbox" checked>
+        <span class="slider"></span>
+      </label>
 
-      <div class="setting-row">
+    </div>
 
-        <span>Button Vibration</span>
 
-        <label class="switch">
+    <div class="setting-row">
 
-          <input
-            type="checkbox"
-            id="vibrationToggle"
-            checked
-          >
-
-          <span class="slider"></span>
-
-        </label>
-
+      <div>
+        <strong>Angle Mode</strong>
+        <small>Used by sin, cos and tan</small>
       </div>
 
-
-      <div class="setting-row">
-
-        <span>Speak Voice Results</span>
-
-        <label class="switch">
-
-          <input
-            type="checkbox"
-            id="voiceResultToggle"
-          >
-
-          <span class="slider"></span>
-
-        </label>
-
-      </div>
+      <button id="angleToggle" class="angle-button">
+        DEG
+      </button>
 
     </div>
 
   </div>
 
+</div>
 
-  <script src="./script.js"></script>
+
+<script src="./script.js"></script>
 
 </body>
-
 </html>

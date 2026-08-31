@@ -1,44 +1,28 @@
 /* =========================================================
-   SCIENTIFIC CALCULATOR ENGINE
+   SCIENTIFIC CALCULATOR
+   Calculator Engine + Voice + Undo + Themes + Vibration
 ========================================================= */
 
 let expression = "";
-
 let historyStack = [];
-
 let justCalculated = false;
+
+let vibrationEnabled =
+  localStorage.getItem("vibration") !== "false";
+
+let angleMode =
+  localStorage.getItem("angleMode") || "DEG";
 
 
 /* =========================================================
-   DOM
+   ELEMENTS
 ========================================================= */
 
-const currentDisplay =
-  document.getElementById("current");
+const resultDisplay =
+  document.getElementById("result");
 
-const previousDisplay =
-  document.getElementById("previous");
-
-const settingsButton =
-  document.getElementById("settingsButton");
-
-const closeSettings =
-  document.getElementById("closeSettings");
-
-const settingsPanel =
-  document.getElementById("settingsPanel");
-
-const themeSelect =
-  document.getElementById("themeSelect");
-
-const numberColorSelect =
-  document.getElementById("numberColorSelect");
-
-const vibrationToggle =
-  document.getElementById("vibrationToggle");
-
-const voiceResultToggle =
-  document.getElementById("voiceResultToggle");
+const expressionDisplay =
+  document.getElementById("expression");
 
 const voiceButton =
   document.getElementById("voiceButton");
@@ -46,274 +30,43 @@ const voiceButton =
 const voiceStatus =
   document.getElementById("voiceStatus");
 
+const voiceText =
+  document.getElementById("voiceText");
 
-/* =========================================================
-   THEMES
-========================================================= */
+const settingsButton =
+  document.getElementById("settingsButton");
 
-const themes = {
+const settingsPanel =
+  document.getElementById("settingsPanel");
 
-  blue: {
-    background: "#0f172a",
-    calculator: "#1e293b",
-    display: "#020617",
-    number: "#334155",
-    numberHover: "#475569",
-    scientific: "#3b82f6",
-    function: "#475569",
-    operator: "#0ea5e9",
-    danger: "#ef4444",
-    equals: "#0ea5e9",
-    text: "#ffffff",
-    secondary: "#94a3b8"
-  },
+const closeSettings =
+  document.getElementById("closeSettings");
 
-  purple: {
-    background: "#160d24",
-    calculator: "#24143a",
-    display: "#0d0615",
-    number: "#3b2355",
-    numberHover: "#4d2c6e",
-    scientific: "#8b5cf6",
-    function: "#633c87",
-    operator: "#a855f7",
-    danger: "#d946ef",
-    equals: "#9333ea",
-    text: "#ffffff",
-    secondary: "#c4b5fd"
-  },
+const vibrationToggle =
+  document.getElementById("vibrationToggle");
 
-  green: {
-    background: "#071a14",
-    calculator: "#0f2b21",
-    display: "#03100c",
-    number: "#1d4637",
-    numberHover: "#285c49",
-    scientific: "#10b981",
-    function: "#26745c",
-    operator: "#059669",
-    danger: "#ef4444",
-    equals: "#10b981",
-    text: "#ffffff",
-    secondary: "#a7f3d0"
-  },
+const angleToggle =
+  document.getElementById("angleToggle");
 
-  red: {
-    background: "#1c080b",
-    calculator: "#321116",
-    display: "#120406",
-    number: "#542027",
-    numberHover: "#6d2932",
-    scientific: "#ef4444",
-    function: "#9f303a",
-    operator: "#dc2626",
-    danger: "#b91c1c",
-    equals: "#ef4444",
-    text: "#ffffff",
-    secondary: "#fecaca"
-  },
-
-  pink: {
-    background: "#210b17",
-    calculator: "#351326",
-    display: "#13050c",
-    number: "#65304b",
-    numberHover: "#7d3a5d",
-    scientific: "#ec4899",
-    function: "#a83b70",
-    operator: "#db2777",
-    danger: "#be185d",
-    equals: "#ec4899",
-    text: "#ffffff",
-    secondary: "#fbcfe8"
-  },
-
-  blush: {
-    background: "#261217",
-    calculator: "#3b1d25",
-    display: "#16080d",
-    number: "#70404c",
-    numberHover: "#87505d",
-    scientific: "#f472b6",
-    function: "#b85a7a",
-    operator: "#ec4899",
-    danger: "#d94675",
-    equals: "#f472b6",
-    text: "#ffffff",
-    secondary: "#fce7f3"
-  },
-
-  lavender: {
-    background: "#151124",
-    calculator: "#272044",
-    display: "#0c0818",
-    number: "#4b4070",
-    numberHover: "#5c4e86",
-    scientific: "#a78bfa",
-    function: "#7565a5",
-    operator: "#8b5cf6",
-    danger: "#c084fc",
-    equals: "#a78bfa",
-    text: "#ffffff",
-    secondary: "#ddd6fe"
-  },
-
-  orchid: {
-    background: "#210f22",
-    calculator: "#36183a",
-    display: "#120713",
-    number: "#67366b",
-    numberHover: "#7d417f",
-    scientific: "#d946ef",
-    function: "#a43dad",
-    operator: "#c026d3",
-    danger: "#e11d48",
-    equals: "#d946ef",
-    text: "#ffffff",
-    secondary: "#f5d0fe"
-  },
-
-  peach: {
-    background: "#26150f",
-    calculator: "#3d2419",
-    display: "#170b06",
-    number: "#70432d",
-    numberHover: "#865237",
-    scientific: "#fb923c",
-    function: "#bd6735",
-    operator: "#f97316",
-    danger: "#ea580c",
-    equals: "#fb923c",
-    text: "#ffffff",
-    secondary: "#fed7aa"
-  },
-
-  mint: {
-    background: "#081c18",
-    calculator: "#12342d",
-    display: "#04100d",
-    number: "#285c50",
-    numberHover: "#347263",
-    scientific: "#34d399",
-    function: "#3d8271",
-    operator: "#10b981",
-    danger: "#f43f5e",
-    equals: "#34d399",
-    text: "#ffffff",
-    secondary: "#a7f3d0"
-  },
-
-  coral: {
-    background: "#240e0c",
-    calculator: "#3b1915",
-    display: "#140706",
-    number: "#6b3730",
-    numberHover: "#80433a",
-    scientific: "#fb7185",
-    function: "#b84f55",
-    operator: "#f43f5e",
-    danger: "#e11d48",
-    equals: "#fb7185",
-    text: "#ffffff",
-    secondary: "#fecdd3"
-  },
-
-  champagne: {
-    background: "#211b12",
-    calculator: "#372d1d",
-    display: "#120e08",
-    number: "#66543a",
-    numberHover: "#7c6746",
-    scientific: "#d6a85f",
-    function: "#9b7b45",
-    operator: "#c89545",
-    danger: "#c46b45",
-    equals: "#d6a85f",
-    text: "#ffffff",
-    secondary: "#f5deb3"
-  }
-
-};
+const modeLabel =
+  document.getElementById("modeLabel");
 
 
 /* =========================================================
-   THEME
+   DISPLAY
 ========================================================= */
 
-function applyTheme(name) {
+function updateDisplay() {
 
-  const theme =
-    themes[name] || themes.blue;
+  expressionDisplay.textContent =
+    expression
+      .replace(/\*/g, "×")
+      .replace(/\//g, "÷");
 
-  const root =
-    document.documentElement;
+  resultDisplay.textContent =
+    expression || "0";
 
-  Object.entries(theme).forEach(
-    ([key, value]) => {
-
-      const variable =
-        "--" +
-        key.replace(
-          /[A-Z]/g,
-          match => "-" + match.toLowerCase()
-        );
-
-      root.style.setProperty(
-        variable,
-        value
-      );
-    }
-  );
-
-  root.style.setProperty(
-    "--accent",
-    theme.scientific
-  );
-
-  localStorage.setItem(
-    "calculatorTheme",
-    name
-  );
-}
-
-
-/* =========================================================
-   NUMBER COLORS
-========================================================= */
-
-function applyNumberColor(mode) {
-
-  document.body.classList.remove(
-    "number-dark",
-    "number-light",
-    "number-soft"
-  );
-
-  if (mode === "dark") {
-
-    document.body.classList.add(
-      "number-dark"
-    );
-  }
-
-  if (mode === "light") {
-
-    document.body.classList.add(
-      "number-light"
-    );
-  }
-
-  if (mode === "soft") {
-
-    document.body.classList.add(
-      "number-soft"
-    );
-  }
-
-  localStorage.setItem(
-    "calculatorNumberColor",
-    mode
-  );
+  modeLabel.textContent = angleMode;
 }
 
 
@@ -323,23 +76,17 @@ function applyNumberColor(mode) {
 
 function vibrate() {
 
-  const enabled =
-    localStorage.getItem(
-      "calculatorVibration"
-    ) !== "false";
-
   if (
-    enabled &&
-    navigator.vibrate
+    vibrationEnabled &&
+    "vibrate" in navigator
   ) {
-
-    navigator.vibrate(15);
+    navigator.vibrate(12);
   }
 }
 
 
 /* =========================================================
-   HISTORY / UNDO
+   SAVE STATE
 ========================================================= */
 
 function saveState() {
@@ -347,140 +94,92 @@ function saveState() {
   historyStack.push(expression);
 
   if (historyStack.length > 50) {
-
     historyStack.shift();
   }
 }
 
 
-function undo() {
-
-  vibrate();
-
-  if (historyStack.length === 0) {
-
-    return;
-  }
-
-  expression =
-    historyStack.pop();
-
-  justCalculated = false;
-
-  updateDisplay();
-}
-
-
 /* =========================================================
-   DISPLAY
+   INPUT
 ========================================================= */
 
-function updateDisplay() {
-
-  if (expression === "") {
-
-    currentDisplay.textContent = "0";
-
-  } else {
-
-    currentDisplay.textContent =
-      expression;
-  }
-
-  previousDisplay.textContent = "";
-}
-
-
-/* =========================================================
-   NUMBER
-========================================================= */
-
-function appendNumber(number) {
-
-  vibrate();
+function appendValue(value) {
 
   saveState();
 
   if (justCalculated) {
 
-    expression = "";
+    if (
+      /[0-9.]/.test(value)
+    ) {
+      expression = "";
+    }
 
     justCalculated = false;
   }
 
-  if (
-    number === "." &&
-    getCurrentNumber().includes(".")
-  ) {
-
-    historyStack.pop();
-
-    return;
-  }
-
-  expression += number;
+  expression += value;
 
   updateDisplay();
-}
-
-
-/* =========================================================
-   CURRENT NUMBER
-========================================================= */
-
-function getCurrentNumber() {
-
-  const match =
-    expression.match(
-      /(?:^|[+\-×÷%(])(-?\d*\.?\d*)$/
-    );
-
-  return match
-    ? match[1]
-    : "";
-}
-
-
-/* =========================================================
-   OPERATORS
-========================================================= */
-
-function appendOperator(operator) {
-
   vibrate();
+}
 
-  if (!expression) {
 
-    if (operator === "-") {
+/* =========================================================
+   DELETE
+========================================================= */
 
-      saveState();
+function deleteLast() {
 
-      expression = "-";
-
-      updateDisplay();
-    }
-
-    return;
-  }
+  if (!expression) return;
 
   saveState();
 
-  const last =
-    expression.slice(-1);
-
-  if (
-    "+-×÷%".includes(last)
-  ) {
-
-    expression =
-      expression.slice(0, -1);
-  }
-
-  expression += operator;
+  expression =
+    expression.slice(0, -1);
 
   justCalculated = false;
 
   updateDisplay();
+
+  vibrate();
+}
+
+
+/* =========================================================
+   UNDO
+========================================================= */
+
+function undo() {
+
+  if (!historyStack.length) return;
+
+  expression =
+    historyStack.pop() || "";
+
+  justCalculated = false;
+
+  updateDisplay();
+
+  vibrate();
+}
+
+
+/* =========================================================
+   CLEAR
+========================================================= */
+
+function clearCalculator() {
+
+  saveState();
+
+  expression = "";
+
+  justCalculated = false;
+
+  updateDisplay();
+
+  vibrate();
 }
 
 
@@ -488,60 +187,20 @@ function appendOperator(operator) {
    PARENTHESES
 ========================================================= */
 
-function appendParenthesis(parenthesis) {
-
-  vibrate();
+function addParenthesis(value) {
 
   saveState();
 
   if (justCalculated) {
-
     expression = "";
-
     justCalculated = false;
   }
 
-  if (
-    parenthesis === "("
-  ) {
-
-    const last =
-      expression.slice(-1);
-
-    if (
-      /[\dπe)]/.test(last)
-    ) {
-
-      expression += "×";
-    }
-
-    expression += "(";
-
-  } else {
-
-    const open =
-      (
-        expression.match(/\(/g) || []
-      ).length;
-
-    const close =
-      (
-        expression.match(/\)/g) || []
-      ).length;
-
-    if (
-      open <= close
-    ) {
-
-      historyStack.pop();
-
-      return;
-    }
-
-    expression += ")";
-  }
+  expression += value;
 
   updateDisplay();
+
+  vibrate();
 }
 
 
@@ -549,32 +208,26 @@ function appendParenthesis(parenthesis) {
    CONSTANTS
 ========================================================= */
 
-function appendConstant(constant) {
-
-  vibrate();
+function addConstant(value) {
 
   saveState();
 
   if (justCalculated) {
-
     expression = "";
-
     justCalculated = false;
   }
 
-  const last =
-    expression.slice(-1);
-
-  if (
-    /[\dπe)]/.test(last)
-  ) {
-
-    expression += "×";
+  if (value === "pi") {
+    expression += "π";
   }
 
-  expression += constant;
+  if (value === "e") {
+    expression += "e";
+  }
 
   updateDisplay();
+
+  vibrate();
 }
 
 
@@ -582,78 +235,64 @@ function appendConstant(constant) {
    FUNCTIONS
 ========================================================= */
 
-function appendFunction(name) {
-
-  vibrate();
+function addFunction(name) {
 
   saveState();
 
   if (justCalculated) {
-
     expression = "";
-
     justCalculated = false;
   }
 
-  const last =
-    expression.slice(-1);
-
-  if (
-    /[\dπe)]/.test(last)
-  ) {
-
-    expression += "×";
+  if (name === "sqrt") {
+    expression += "sqrt(";
   }
 
-  expression += name + "(";
+  else if (name === "sin") {
+    expression += "sin(";
+  }
+
+  else if (name === "cos") {
+    expression += "cos(";
+  }
+
+  else if (name === "tan") {
+    expression += "tan(";
+  }
+
+  else if (name === "log") {
+    expression += "log(";
+  }
+
+  else if (name === "ln") {
+    expression += "ln(";
+  }
+
+  else if (name === "exp") {
+    expression += "exp(";
+  }
 
   updateDisplay();
+
+  vibrate();
 }
 
 
 /* =========================================================
-   POWER
+   PERCENT
 ========================================================= */
 
-function appendPower() {
+function percentage() {
 
-  vibrate();
+  if (!expression) return;
 
   saveState();
 
-  if (!expression) {
-
-    historyStack.pop();
-
-    return;
-  }
-
-  expression += "^2";
+  expression += "%";
 
   updateDisplay();
-}
-
-
-/* =========================================================
-   FACTORIAL
-========================================================= */
-
-function appendFactorial() {
 
   vibrate();
-
-  saveState();
-
-  if (!expression) {
-
-    historyStack.pop();
-
-    return;
-  }
-
-  expression += "!";
-
-  updateDisplay();
 }
 
 
@@ -663,166 +302,16 @@ function appendFactorial() {
 
 function toggleSign() {
 
-  vibrate();
-
-  saveState();
-
-  if (!expression) {
-
-    historyStack.pop();
-
-    return;
-  }
-
-  expression =
-    "-(" + expression + ")";
-
-  updateDisplay();
-}
-
-
-/* =========================================================
-   DELETE
-========================================================= */
-
-function deleteNumber() {
-
-  vibrate();
-
-  if (!expression) {
-
-    return;
-  }
+  if (!expression) return;
 
   saveState();
 
   expression =
-    expression.slice(0, -1);
+    `(-1)*(${expression})`;
 
   updateDisplay();
-}
-
-
-/* =========================================================
-   CLEAR
-========================================================= */
-
-function clearAll() {
 
   vibrate();
-
-  saveState();
-
-  expression = "";
-
-  justCalculated = false;
-
-  updateDisplay();
-}
-
-
-/* =========================================================
-   COMPUTE
-========================================================= */
-
-function compute() {
-
-  vibrate();
-
-  if (!expression) {
-
-    return;
-  }
-
-  try {
-
-    const result =
-      evaluateExpression(expression);
-
-    previousDisplay.textContent =
-      expression + " =";
-
-    expression =
-      formatResult(result);
-
-    justCalculated = true;
-
-    currentDisplay.textContent =
-      expression;
-
-    speakResult(expression);
-
-  } catch (error) {
-
-    previousDisplay.textContent =
-      expression;
-
-    currentDisplay.textContent =
-      "Error";
-
-    justCalculated = true;
-  }
-}
-
-
-/* =========================================================
-   EXPRESSION ENGINE
-========================================================= */
-
-function evaluateExpression(input) {
-
-  let expr =
-    input
-      .replace(/×/g, "*")
-      .replace(/÷/g, "/")
-      .replace(/π/g, "PI")
-      .replace(/\be\b/g, "E");
-
-
-  expr =
-    expr.replace(
-      /(\d|\)|PI|E)(?=(PI|E|\())/g,
-      "$1*"
-    );
-
-
-  expr =
-    expr.replace(
-      /(PI|E|\))(?=\d)/g,
-      "$1*"
-    );
-
-
-  expr =
-    convertPercentages(expr);
-
-
-  expr =
-    convertFactorials(expr);
-
-
-  const tokens =
-    tokenize(expr);
-
-
-  const rpn =
-    toRPN(tokens);
-
-
-  return evaluateRPN(rpn);
-}
-
-
-/* =========================================================
-   PERCENT
-========================================================= */
-
-function convertPercentages(expr) {
-
-  return expr.replace(
-    /(\d+(?:\.\d+)?)%/g,
-    "($1/100)"
-  );
 }
 
 
@@ -830,20 +319,39 @@ function convertPercentages(expr) {
    FACTORIAL
 ========================================================= */
 
-function convertFactorials(expr) {
+function factorialButton() {
 
-  let result = expr;
+  if (!expression) return;
 
-  const pattern =
-    /(\d+(?:\.\d+)?|\([^()]*\))!/;
+  saveState();
 
-  while (pattern.test(result)) {
+  expression += "!";
 
-    result =
-      result.replace(
-        pattern,
-        "fact($1)"
-      );
+  updateDisplay();
+
+  vibrate();
+}
+
+
+/* =========================================================
+   CALCULATOR ENGINE
+========================================================= */
+
+function factorial(n) {
+
+  if (
+    !Number.isFinite(n) ||
+    n < 0 ||
+    !Number.isInteger(n) ||
+    n > 170
+  ) {
+    throw new Error("Invalid factorial");
+  }
+
+  let result = 1;
+
+  for (let i = 2; i <= n; i++) {
+    result *= i;
   }
 
   return result;
@@ -854,87 +362,98 @@ function convertFactorials(expr) {
    TOKENIZER
 ========================================================= */
 
-function tokenize(expr) {
+function tokenize(input) {
+
+  input = input
+    .replace(/π/g, "pi")
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-")
+    .replace(/\s+/g, "");
 
   const tokens = [];
 
   let i = 0;
 
-  while (i < expr.length) {
+  while (i < input.length) {
 
-    const char =
-      expr[i];
+    const char = input[i];
 
-
-    if (
-      /\s/.test(char)
-    ) {
-
-      i++;
-
-      continue;
-    }
-
-
-    if (
-      /[0-9.]/.test(char)
-    ) {
+    if (/[0-9.]/.test(char)) {
 
       let number = "";
 
       while (
-        i < expr.length &&
-        /[0-9.]/.test(expr[i])
+        i < input.length &&
+        /[0-9.eE+-]/.test(input[i])
       ) {
 
-        number += expr[i];
+        if (
+          (input[i] === "+" ||
+           input[i] === "-") &&
+          number &&
+          !/[eE]$/.test(number)
+        ) {
+          break;
+        }
+
+        number += input[i];
 
         i++;
       }
 
-      tokens.push(number);
+      const parsed =
+        Number(number);
+
+      if (!Number.isFinite(parsed)) {
+        throw new Error("Invalid number");
+      }
+
+      tokens.push({
+        type: "number",
+        value: parsed
+      });
 
       continue;
     }
 
 
-    if (
-      /[A-Za-z]/.test(char)
-    ) {
+    if (/[a-zA-Z]/.test(char)) {
 
       let name = "";
 
       while (
-        i < expr.length &&
-        /[A-Za-z]/.test(expr[i])
+        i < input.length &&
+        /[a-zA-Z]/.test(input[i])
       ) {
-
-        name += expr[i];
-
+        name += input[i];
         i++;
       }
 
-      tokens.push(name);
+      tokens.push({
+        type: "name",
+        value: name
+      });
 
       continue;
     }
 
 
     if (
-      "+-*/^(),".includes(char)
+      "+-*/%^()!".includes(char)
     ) {
 
-      tokens.push(char);
+      tokens.push({
+        type: "operator",
+        value: char
+      });
 
       i++;
 
       continue;
     }
 
-
-    throw new Error(
-      "Invalid character"
-    );
+    throw new Error("Invalid character");
   }
 
   return tokens;
@@ -942,558 +461,522 @@ function tokenize(expr) {
 
 
 /* =========================================================
-   RPN
+   PARSER
 ========================================================= */
 
-function toRPN(tokens) {
+function calculateExpression(input) {
 
-  const output = [];
+  const tokens =
+    tokenize(input);
 
-  const operators = [];
-
-  const precedence = {
-
-    "+": 2,
-    "-": 2,
-
-    "*": 3,
-    "/": 3,
-
-    "^": 4
-
-  };
+  let position = 0;
 
 
-  const functions = new Set([
-
-    "sin",
-    "cos",
-    "tan",
-
-    "sqrt",
-    "log",
-    "ln",
-
-    "exp",
-
-    "fact"
-
-  ]);
+  function peek() {
+    return tokens[position];
+  }
 
 
-  for (
-    let i = 0;
-    i < tokens.length;
-    i++
-  ) {
+  function consume() {
+    return tokens[position++];
+  }
+
+
+  function parseExpression() {
+
+    let value =
+      parseTerm();
+
+    while (
+      peek() &&
+      (peek().value === "+" ||
+       peek().value === "-")
+    ) {
+
+      const operator =
+        consume().value;
+
+      const right =
+        parseTerm();
+
+      if (operator === "+") {
+        value += right;
+      } else {
+        value -= right;
+      }
+    }
+
+    return value;
+  }
+
+
+  function parseTerm() {
+
+    let value =
+      parsePower();
+
+    while (
+      peek() &&
+      (peek().value === "*" ||
+       peek().value === "/" ||
+       peek().value === "%")
+    ) {
+
+      const operator =
+        consume().value;
+
+      const right =
+        parsePower();
+
+      if (operator === "*") {
+        value *= right;
+      }
+
+      else if (operator === "/") {
+
+        if (right === 0) {
+          throw new Error("Cannot divide by zero");
+        }
+
+        value /= right;
+      }
+
+      else {
+        value %= right;
+      }
+    }
+
+    return value;
+  }
+
+
+  function parsePower() {
+
+    let value =
+      parseUnary();
+
+    if (
+      peek() &&
+      peek().value === "^"
+    ) {
+
+      consume();
+
+      const right =
+        parsePower();
+
+      value =
+        Math.pow(value, right);
+    }
+
+    return value;
+  }
+
+
+  function parseUnary() {
+
+    if (
+      peek() &&
+      peek().value === "+"
+    ) {
+      consume();
+      return parseUnary();
+    }
+
+    if (
+      peek() &&
+      peek().value === "-"
+    ) {
+      consume();
+      return -parseUnary();
+    }
+
+    return parsePostfix();
+  }
+
+
+  function parsePostfix() {
+
+    let value =
+      parsePrimary();
+
+    while (
+      peek() &&
+      peek().value === "!"
+    ) {
+
+      consume();
+
+      value =
+        factorial(value);
+    }
+
+    return value;
+  }
+
+
+  function parsePrimary() {
 
     const token =
-      tokens[i];
+      peek();
 
-
-    if (
-      !isNaN(token)
-    ) {
-
-      output.push(token);
-
-      continue;
+    if (!token) {
+      throw new Error("Incomplete expression");
     }
 
 
-    if (
-      token === "PI"
-    ) {
+    if (token.type === "number") {
 
-      output.push(Math.PI);
+      consume();
 
-      continue;
+      return token.value;
     }
 
 
-    if (
-      token === "E"
-    ) {
+    if (token.type === "name") {
 
-      output.push(Math.E);
-
-      continue;
-    }
+      const name =
+        consume().value.toLowerCase();
 
 
-    if (
-      functions.has(token)
-    ) {
-
-      operators.push(token);
-
-      continue;
-    }
-
-
-    if (
-      token === ","
-    ) {
-
-      while (
-        operators.length &&
-        operators[operators.length - 1] !== "("
-      ) {
-
-        output.push(
-          operators.pop()
-        );
+      if (name === "pi") {
+        return Math.PI;
       }
 
-      continue;
-    }
-
-
-    if (
-      token in precedence
-    ) {
-
-      while (
-        operators.length
-      ) {
-
-        const top =
-          operators[
-            operators.length - 1
-          ];
-
-        if (
-          top in precedence &&
-          (
-            precedence[top] >
-              precedence[token] ||
-
-            (
-              precedence[top] ===
-              precedence[token] &&
-              token !== "^"
-            )
-          )
-        ) {
-
-          output.push(
-            operators.pop()
-          );
-
-        } else {
-
-          break;
-        }
+      if (name === "e") {
+        return Math.E;
       }
 
-      operators.push(token);
-
-      continue;
-    }
-
-
-    if (
-      token === "("
-    ) {
-
-      operators.push(token);
-
-      continue;
-    }
-
-
-    if (
-      token === ")"
-    ) {
-
-      while (
-        operators.length &&
-        operators[operators.length - 1] !== "("
-      ) {
-
-        output.push(
-          operators.pop()
-        );
-      }
 
       if (
-        !operators.length
+        !peek() ||
+        peek().value !== "("
       ) {
-
-        throw new Error(
-          "Mismatched parentheses"
-        );
+        throw new Error("Invalid function");
       }
 
-      operators.pop();
-
-      if (
-        operators.length &&
-        functions.has(
-          operators[
-            operators.length - 1
-          ]
-        )
-      ) {
-
-        output.push(
-          operators.pop()
-        );
-      }
-
-      continue;
-    }
-  }
-
-
-  while (
-    operators.length
-  ) {
-
-    const operator =
-      operators.pop();
-
-    if (
-      operator === "(" ||
-      operator === ")"
-    ) {
-
-      throw new Error(
-        "Mismatched parentheses"
-      );
-    }
-
-    output.push(operator);
-  }
-
-
-  return output;
-}
-
-
-/* =========================================================
-   RPN EVALUATOR
-========================================================= */
-
-function evaluateRPN(tokens) {
-
-  const stack = [];
-
-
-  for (
-    const token of tokens
-  ) {
-
-    if (
-      typeof token === "number"
-    ) {
-
-      stack.push(token);
-
-      continue;
-    }
-
-
-    if (
-      !isNaN(token)
-    ) {
-
-      stack.push(
-        Number(token)
-      );
-
-      continue;
-    }
-
-
-    if (
-      [
-        "sin",
-        "cos",
-        "tan",
-        "sqrt",
-        "log",
-        "ln",
-        "exp",
-        "fact"
-      ].includes(token)
-    ) {
+      consume();
 
       const value =
-        stack.pop();
+        parseExpression();
+
 
       if (
-        value === undefined
+        !peek() ||
+        peek().value !== ")"
       ) {
-
-        throw new Error(
-          "Invalid function"
-        );
+        throw new Error("Missing parenthesis");
       }
 
-      let result;
+      consume();
 
 
-      switch (token) {
-
-        case "sin":
-
-          result =
-            Math.sin(
-              value *
-              Math.PI /
-              180
-            );
-
-          break;
-
-
-        case "cos":
-
-          result =
-            Math.cos(
-              value *
-              Math.PI /
-              180
-            );
-
-          break;
-
-
-        case "tan":
-
-          result =
-            Math.tan(
-              value *
-              Math.PI /
-              180
-            );
-
-          break;
-
-
-        case "sqrt":
-
-          if (value < 0) {
-
-            throw new Error(
-              "Invalid square root"
-            );
-          }
-
-          result =
-            Math.sqrt(value);
-
-          break;
-
-
-        case "log":
-
-          if (value <= 0) {
-
-            throw new Error(
-              "Invalid logarithm"
-            );
-          }
-
-          result =
-            Math.log10(value);
-
-          break;
-
-
-        case "ln":
-
-          if (value <= 0) {
-
-            throw new Error(
-              "Invalid logarithm"
-            );
-          }
-
-          result =
-            Math.log(value);
-
-          break;
-
-
-        case "exp":
-
-          result =
-            Math.exp(value);
-
-          break;
-
-
-        case "fact":
-
-          result =
-            factorial(value);
-
-          break;
-      }
-
-
-      stack.push(result);
-
-      continue;
-    }
-
-
-    const b =
-      stack.pop();
-
-    const a =
-      stack.pop();
-
-
-    if (
-      a === undefined ||
-      b === undefined
-    ) {
-
-      throw new Error(
-        "Invalid expression"
+      return applyFunction(
+        name,
+        value
       );
     }
 
 
-    switch (token) {
+    if (token.value === "(") {
 
-      case "+":
+      consume();
 
-        stack.push(a + b);
-
-        break;
-
-
-      case "-":
-
-        stack.push(a - b);
-
-        break;
+      const value =
+        parseExpression();
 
 
-      case "*":
+      if (
+        !peek() ||
+        peek().value !== ")"
+      ) {
+        throw new Error("Missing parenthesis");
+      }
 
-        stack.push(a * b);
+      consume();
 
-        break;
+      return value;
+    }
 
 
-      case "/":
+    throw new Error("Invalid expression");
+  }
 
-        if (b === 0) {
 
-          throw new Error(
-            "Division by zero"
+  const answer =
+    parseExpression();
+
+
+  if (position < tokens.length) {
+    throw new Error("Invalid expression");
+  }
+
+
+  if (!Number.isFinite(answer)) {
+    throw new Error("Invalid result");
+  }
+
+
+  return answer;
+}
+
+
+/* =========================================================
+   FUNCTIONS
+========================================================= */
+
+function applyFunction(name, value) {
+
+  const radians =
+    angleMode === "DEG"
+      ? value * Math.PI / 180
+      : value;
+
+
+  switch (name) {
+
+    case "sin":
+      return Math.sin(radians);
+
+    case "cos":
+      return Math.cos(radians);
+
+    case "tan":
+      return Math.tan(radians);
+
+    case "sqrt":
+
+      if (value < 0) {
+        throw new Error("Invalid square root");
+      }
+
+      return Math.sqrt(value);
+
+    case "log":
+
+      if (value <= 0) {
+        throw new Error("Invalid logarithm");
+      }
+
+      return Math.log10(value);
+
+    case "ln":
+
+      if (value <= 0) {
+        throw new Error("Invalid logarithm");
+      }
+
+      return Math.log(value);
+
+    case "exp":
+      return Math.exp(value);
+
+    default:
+      throw new Error("Unknown function");
+  }
+}
+
+
+/* =========================================================
+   COMPUTE
+========================================================= */
+
+function compute() {
+
+  if (!expression) return;
+
+  saveState();
+
+  try {
+
+    let answer =
+      calculateExpression(expression);
+
+    answer =
+      Number(
+        answer.toPrecision(12)
+      );
+
+    expression =
+      String(answer);
+
+    justCalculated = true;
+
+    updateDisplay();
+
+    vibrate();
+
+  }
+
+  catch (error) {
+
+    resultDisplay.textContent =
+      "Error";
+
+    expressionDisplay.textContent =
+      error.message;
+  }
+}
+
+
+/* =========================================================
+   BUTTON EVENTS
+========================================================= */
+
+document
+  .querySelectorAll(".keypad button")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const action =
+          button.dataset.action;
+
+        const value =
+          button.dataset.value;
+
+
+        if (action === "clear") {
+          clearCalculator();
+          return;
+        }
+
+        if (action === "undo") {
+          undo();
+          return;
+        }
+
+        if (action === "delete") {
+          deleteLast();
+          return;
+        }
+
+        if (action === "equals") {
+          compute();
+          return;
+        }
+
+
+        if (value) {
+          appendValue(value);
+        }
+
+      }
+    );
+  });
+
+
+document
+  .querySelectorAll(".scientific-grid button")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const action =
+          button.dataset.action;
+
+        const value =
+          button.dataset.value;
+
+
+        if (action === "function") {
+          addFunction(value);
+        }
+
+        if (action === "constant") {
+          addConstant(value);
+        }
+
+      }
+    );
+  });
+
+
+document
+  .querySelectorAll(".function-grid button")
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const action =
+          button.dataset.action;
+
+
+        if (action === "parenthesis") {
+          addParenthesis(
+            button.dataset.value
           );
         }
 
-        stack.push(a / b);
+        if (action === "percent") {
+          percentage();
+        }
 
-        break;
+        if (action === "factorial") {
+          factorialButton();
+        }
+
+        if (action === "sign") {
+          toggleSign();
+        }
+
+      }
+    );
+  });
 
 
-      case "^":
+/* =========================================================
+   KEYBOARD
+========================================================= */
 
-        stack.push(
-          Math.pow(a, b)
-        );
+window.addEventListener(
+  "keydown",
+  event => {
 
-        break;
+    const key = event.key;
 
 
-      default:
+    if (
+      /^[0-9.]$/.test(key)
+    ) {
+      appendValue(key);
+      return;
+    }
 
-        throw new Error(
-          "Unknown operator"
-        );
+
+    if (
+      ["+", "-", "*", "/",
+       "(", ")", "%", "^"].includes(key)
+    ) {
+      appendValue(key);
+      return;
+    }
+
+
+    if (key === "Enter" || key === "=") {
+      event.preventDefault();
+      compute();
+      return;
+    }
+
+
+    if (key === "Backspace") {
+      deleteLast();
+      return;
+    }
+
+
+    if (key === "Escape") {
+      clearCalculator();
     }
   }
-
-
-  if (
-    stack.length !== 1
-  ) {
-
-    throw new Error(
-      "Invalid expression"
-    );
-  }
-
-
-  const result =
-    stack[0];
-
-
-  if (
-    !Number.isFinite(result)
-  ) {
-
-    throw new Error(
-      "Invalid result"
-    );
-  }
-
-
-  return result;
-}
-
-
-/* =========================================================
-   FACTORIAL
-========================================================= */
-
-function factorial(n) {
-
-  if (
-    n < 0 ||
-    !Number.isInteger(n) ||
-    n > 170
-  ) {
-
-    throw new Error(
-      "Invalid factorial"
-    );
-  }
-
-
-  let result = 1;
-
-
-  for (
-    let i = 2;
-    i <= n;
-    i++
-  ) {
-
-    result *= i;
-  }
-
-
-  return result;
-}
-
-
-/* =========================================================
-   FORMAT
-========================================================= */
-
-function formatResult(value) {
-
-  if (
-    Math.abs(value) < 1e-12
-  ) {
-
-    value = 0;
-  }
-
-
-  return Number(
-    value.toPrecision(12)
-  ).toString();
-}
+);
 
 
 /* =========================================================
@@ -1503,12 +986,7 @@ function formatResult(value) {
 settingsButton.addEventListener(
   "click",
   () => {
-
-    vibrate();
-
-    settingsPanel.classList.remove(
-      "hidden"
-    );
+    settingsPanel.classList.remove("hidden");
   }
 );
 
@@ -1516,12 +994,7 @@ settingsButton.addEventListener(
 closeSettings.addEventListener(
   "click",
   () => {
-
-    vibrate();
-
-    settingsPanel.classList.add(
-      "hidden"
-    );
+    settingsPanel.classList.add("hidden");
   }
 );
 
@@ -1533,41 +1006,8 @@ settingsPanel.addEventListener(
     if (
       event.target === settingsPanel
     ) {
-
-      settingsPanel.classList.add(
-        "hidden"
-      );
+      settingsPanel.classList.add("hidden");
     }
-  }
-);
-
-
-/* =========================================================
-   THEME SETTINGS
-========================================================= */
-
-themeSelect.addEventListener(
-  "change",
-  () => {
-
-    vibrate();
-
-    applyTheme(
-      themeSelect.value
-    );
-  }
-);
-
-
-numberColorSelect.addEventListener(
-  "change",
-  () => {
-
-    vibrate();
-
-    applyNumberColor(
-      numberColorSelect.value
-    );
   }
 );
 
@@ -1576,221 +1016,247 @@ numberColorSelect.addEventListener(
    VIBRATION SETTING
 ========================================================= */
 
+vibrationToggle.checked =
+  vibrationEnabled;
+
+
 vibrationToggle.addEventListener(
   "change",
   () => {
 
+    vibrationEnabled =
+      vibrationToggle.checked;
+
     localStorage.setItem(
-      "calculatorVibration",
-      vibrationToggle.checked
+      "vibration",
+      vibrationEnabled
     );
-
-    if (
-      vibrationToggle.checked &&
-      navigator.vibrate
-    ) {
-
-      navigator.vibrate(40);
-    }
   }
 );
 
 
 /* =========================================================
-   VOICE RESULT SETTING
+   ANGLE MODE
 ========================================================= */
 
-voiceResultToggle.addEventListener(
-  "change",
+function updateAngleMode() {
+
+  angleToggle.textContent =
+    angleMode;
+
+  modeLabel.textContent =
+    angleMode;
+
+  localStorage.setItem(
+    "angleMode",
+    angleMode
+  );
+}
+
+
+angleToggle.addEventListener(
+  "click",
   () => {
 
-    localStorage.setItem(
-      "calculatorVoiceResult",
-      voiceResultToggle.checked
-    );
+    angleMode =
+      angleMode === "DEG"
+        ? "RAD"
+        : "DEG";
+
+    updateAngleMode();
+
+    vibrate();
   }
 );
 
+updateAngleMode();
+
 
 /* =========================================================
-   FAST NATURAL-LANGUAGE VOICE CALCULATOR
+   THEMES
 ========================================================= */
+
+const savedTheme =
+  localStorage.getItem("theme") ||
+  "midnight";
+
+document.body.dataset.theme =
+  savedTheme;
+
+
+document
+  .querySelectorAll(".theme-option")
+  .forEach(button => {
+
+    if (
+      button.dataset.theme ===
+      savedTheme
+    ) {
+      button.classList.add("active");
+    }
+
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const theme =
+          button.dataset.theme;
+
+        document.body.dataset.theme =
+          theme;
+
+        localStorage.setItem(
+          "theme",
+          theme
+        );
+
+
+        document
+          .querySelectorAll(
+            ".theme-option"
+          )
+          .forEach(item => {
+            item.classList.remove("active");
+          });
+
+
+        button.classList.add("active");
+
+        vibrate();
+      }
+    );
+  });
+
+
+/* =========================================================
+   NUMBER COLORS
+========================================================= */
+
+const savedNumberColor =
+  localStorage.getItem(
+    "numberColor"
+  ) || "white";
+
+document.body.dataset.numberColor =
+  savedNumberColor;
+
+
+document
+  .querySelectorAll(
+    "[data-number-color]"
+  )
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        const color =
+          button.dataset.numberColor;
+
+        document.body.dataset.numberColor =
+          color;
+
+        localStorage.setItem(
+          "numberColor",
+          color
+        );
+
+        vibrate();
+      }
+    );
+  });
+
+
+/* =========================================================
+   VOICE RECOGNITION
+========================================================= */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
 
 let recognition = null;
-let voiceListening = false;
+
+let isListening = false;
 
 
-/* =========================================================
-   SPEECH RECOGNITION SETUP
-========================================================= */
+if (SpeechRecognition) {
 
-function setupVoiceRecognition() {
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    return null;
-  }
-
-  const recognizer =
+  recognition =
     new SpeechRecognition();
 
-  recognizer.lang = "en-US";
+  recognition.lang = "en-US";
 
-  recognizer.continuous = false;
+  recognition.continuous = false;
 
-  /*
-    Interim results make the interface feel
-    responsive while the user is speaking.
-  */
-  recognizer.interimResults = true;
+  recognition.interimResults = false;
 
-  recognizer.maxAlternatives = 3;
+  recognition.maxAlternatives = 3;
 
 
-  recognizer.onstart = () => {
+  recognition.onstart = () => {
 
-    voiceListening = true;
-
-    voiceStatus.textContent =
-      "🎙️ Listening...";
+    isListening = true;
 
     voiceStatus.classList.remove(
       "hidden"
     );
+
+    voiceText.textContent =
+      "Listening...";
+
+    voiceButton.textContent =
+      "🔴";
   };
 
 
-  recognizer.onresult = event => {
+  recognition.onresult = event => {
 
-    let finalText = "";
-    let interimText = "";
+    const transcript =
+      event.results[0][0].transcript;
 
-    for (
-      let i = event.resultIndex;
-      i < event.results.length;
-      i++
-    ) {
+    voiceText.textContent =
+      transcript;
 
-      const transcript =
-        event.results[i][0].transcript;
-
-      if (
-        event.results[i].isFinal
-      ) {
-
-        finalText += transcript;
-
-      } else {
-
-        interimText += transcript;
-
-      }
-    }
-
-
-    /*
-      Show what the user is currently saying.
-    */
-
-    if (interimText) {
-
-      voiceStatus.textContent =
-        "🎙️ " + interimText;
-
-    }
-
-
-    /*
-      Process immediately when speech
-      recognition becomes final.
-    */
-
-    if (finalText.trim()) {
-
-      voiceStatus.textContent =
-        "✓ " + finalText.trim();
-
-      processVoiceCommand(
-        finalText.trim()
-      );
-    }
-
-  };
-
-
-  recognizer.onerror = event => {
-
-    voiceListening = false;
-
-    let message =
-      "Voice input error.";
-
-    if (
-      event.error ===
-      "not-allowed"
-    ) {
-
-      message =
-        "Microphone permission denied.";
-
-    } else if (
-      event.error ===
-      "no-speech"
-    ) {
-
-      message =
-        "I didn't hear anything.";
-
-    } else if (
-      event.error ===
-      "network"
-    ) {
-
-      message =
-        "Voice service unavailable.";
-
-    }
-
-    voiceStatus.textContent =
-      "⚠️ " + message;
-
-    setTimeout(
-      () => {
-        voiceStatus.classList.add(
-          "hidden"
-        );
-      },
-      1200
+    processVoiceCommand(
+      transcript
     );
   };
 
 
-  recognizer.onend = () => {
+  recognition.onerror = event => {
 
-    voiceListening = false;
+    console.log(
+      "Voice error:",
+      event.error
+    );
+
+    voiceText.textContent =
+      "I couldn't understand that.";
 
     setTimeout(
-      () => {
-
-        voiceStatus.classList.add(
-          "hidden"
-        );
-
-      },
-      700
+      hideVoiceStatus,
+      1800
     );
   };
 
 
-  return recognizer;
+  recognition.onend = () => {
+
+    isListening = false;
+
+    voiceButton.textContent =
+      "🎤";
+
+    setTimeout(
+      hideVoiceStatus,
+      1800
+    );
+  };
+
 }
-
-
-recognition =
-  setupVoiceRecognition();
 
 
 /* =========================================================
@@ -1801,991 +1267,328 @@ voiceButton.addEventListener(
   "click",
   () => {
 
-    vibrate();
-
     if (!recognition) {
 
-      voiceStatus.textContent =
-        "Voice input isn't supported by this browser.";
-
-      voiceStatus.classList.remove(
-        "hidden"
+      alert(
+        "Voice commands are not supported by this browser."
       );
 
       return;
     }
 
 
-    if (voiceListening) {
+    vibrate();
 
-      try {
 
-        recognition.stop();
+    if (isListening) {
 
-      } catch (error) {
-
-        console.log(
-          "Voice stop error:",
-          error
-        );
-
-      }
+      recognition.stop();
 
       return;
     }
 
 
     try {
-
       recognition.start();
+    }
 
-    } catch (error) {
-
-      console.log(
-        "Voice start error:",
-        error
-      );
-
+    catch (error) {
+      console.log(error);
     }
 
   }
 );
 
 
+function hideVoiceStatus() {
+
+  voiceStatus.classList.add(
+    "hidden"
+  );
+}
+
+
 /* =========================================================
-   NATURAL LANGUAGE PROCESSOR
+   NATURAL LANGUAGE VOICE PROCESSOR
 ========================================================= */
 
-function processVoiceCommand(command) {
+function processVoiceCommand(text) {
 
-  let text =
-    command
+  let command =
+    text
       .toLowerCase()
       .trim();
 
 
-  if (!text) {
-    return;
-  }
-
-
   /*
-    Remove conversational phrases.
+    Remove conversational phrases
   */
 
-  text =
-    text
-      .replace(
-        /\bplease\b/g,
-        ""
-      )
-      .replace(
-        /\bcan you\b/g,
-        ""
-      )
-      .replace(
-        /\bcould you\b/g,
-        ""
-      )
-      .replace(
-        /\bwould you\b/g,
-        ""
-      )
-      .replace(
-        /\bkindly\b/g,
-        ""
-      )
-      .replace(
-        /^calculate\b/,
-        ""
-      )
-      .replace(
-        /^compute\b/,
-        ""
-      )
-      .replace(
-        /^what is\b/,
-        ""
-      )
-      .replace(
-        /^what's\b/,
-        ""
-      )
-      .trim();
-
-
-  /*
-    Remove punctuation that speech recognition
-    may add.
-  */
-
-  text =
-    text.replace(
-      /[?!,]/g,
-      " "
+  command =
+    command.replace(
+      /^(what is|what's|calculate|compute|please calculate|please compute|can you calculate|tell me|find)\s+/,
+      ""
     );
 
 
   /*
-    Special sentence:
-      subtract 13 from 50
-    means:
-      50 - 13
+    Convert common words
   */
 
-  let subtractMatch =
-    text.match(
-      /^subtract\s+(.+?)\s+from\s+(.+)$/
-    );
-
-  if (subtractMatch) {
-
-    const amount =
-      spokenNumberExpression(
-        subtractMatch[1]
-      );
-
-    const base =
-      spokenNumberExpression(
-        subtractMatch[2]
-      );
-
-    text =
-      `${base}-${amount}`;
-
-  } else {
-
-    text =
-      spokenNumberExpression(
-        text
-      );
-
-  }
+  command =
+    command
+      .replace(/\bmultiplied by\b/g, "*")
+      .replace(/\btimes\b/g, "*")
+      .replace(/\bx\b/g, "*")
+      .replace(/\bdivided by\b/g, "/")
+      .replace(/\bdivide by\b/g, "/")
+      .replace(/\bover\b/g, "/")
+      .replace(/\bplus\b/g, "+")
+      .replace(/\badd\b/g, "+")
+      .replace(/\bminus\b/g, "-")
+      .replace(/\bsubtract\b/g, "-")
+      .replace(/\btake away\b/g, "-")
+      .replace(/\bmodulo\b/g, "%")
+      .replace(/\bmod\b/g, "%")
+      .replace(/\bpercent\b/g, "%");
 
 
   /*
-    Parentheses.
+    Parentheses
   */
 
-  text =
-    text
+  command =
+    command
       .replace(
-        /\bopen\s+(?:parenthesis|parentheses|bracket|brackets)\b/g,
+        /\b(open|left)\s+(parenthesis|bracket)\b/g,
         "("
       )
       .replace(
-        /\bclose\s+(?:parenthesis|parentheses|bracket|brackets)\b/g,
+        /\b(close|right)\s+(parenthesis|bracket)\b/g,
         ")"
       );
 
 
   /*
-    Basic operators.
+    Scientific functions
   */
 
-  text =
-    text
+  command =
+    command
       .replace(
-        /\bdivided\s+by\b/g,
-        "/"
+        /\bsquare root of\b/g,
+        "sqrt"
       )
       .replace(
-        /\bdivide\s+by\b/g,
-        "/"
+        /\bsquare root\b/g,
+        "sqrt"
       )
       .replace(
-        /\bover\b/g,
-        "/"
+        /\bsine of\b/g,
+        "sin"
       )
       .replace(
-        /\bmultiplied\s+by\b/g,
-        "*"
+        /\bcosine of\b/g,
+        "cos"
       )
       .replace(
-        /\bmultiply\s+by\b/g,
-        "*"
+        /\btangent of\b/g,
+        "tan"
       )
       .replace(
-        /\btimes\b/g,
-        "*"
+        /\blogarithm of\b/g,
+        "log"
       )
       .replace(
-        /\bplus\b/g,
-        "+"
+        /\bnatural log of\b/g,
+        "ln"
       )
       .replace(
-        /\badded\s+to\b/g,
-        "+"
-      )
-      .replace(
-        /\badd\b/g,
-        "+"
-      )
-      .replace(
-        /\bminus\b/g,
-        "-"
-      )
-      .replace(
-        /\bsubtract\b/g,
-        "-"
-      );
-
-
-  /*
-    Powers.
-  */
-
-  text =
-    text
-      .replace(
-        /\braised\s+to\s+the\s+power\s+of\b/g,
-        "^"
-      )
-      .replace(
-        /\bto\s+the\s+power\s+of\b/g,
-        "^"
-      )
-      .replace(
-        /\bpower\s+of\b/g,
-        "^"
-      )
-      .replace(
-        /\bsquared\b/g,
+        /\bsquare of\b/g,
         "^2"
       );
 
 
   /*
-    Percent of:
-      15 percent of 240
-      -> 15%*240
+    Constants
   */
 
-  text =
-    text.replace(
-      /(\d+(?:\.\d+)?)\s*(?:percent|percentage)\s+of\s+(\d+(?:\.\d+)?)/g,
-      "$1%*$2"
-    );
+  command =
+    command
+      .replace(/\bpi\b/g, "π")
+      .replace(/\bpie\b/g, "π");
 
 
   /*
-    Scientific functions.
+    Spoken digits
   */
 
-  text =
-    text
-      .replace(
-        /\bsquare\s+root\s+of\b/g,
-        "sqrt("
-      )
-      .replace(
-        /\bsquare\s+root\b/g,
-        "sqrt("
-      )
-      .replace(
-        /\bsine\s+of\b/g,
-        "sin("
-      )
-      .replace(
-        /\bsine\b/g,
-        "sin("
-      )
-      .replace(
-        /\bsin\s+of\b/g,
-        "sin("
-      )
-      .replace(
-        /\bcosine\s+of\b/g,
-        "cos("
-      )
-      .replace(
-        /\bcosine\b/g,
-        "cos("
-      )
-      .replace(
-        /\bcos\s+of\b/g,
-        "cos("
-      )
-      .replace(
-        /\btangent\s+of\b/g,
-        "tan("
-      )
-      .replace(
-        /\btangent\b/g,
-        "tan("
-      )
-      .replace(
-        /\btan\s+of\b/g,
-        "tan("
-      )
-      .replace(
-        /\bnatural\s+logarithm\s+of\b/g,
-        "ln("
-      )
-      .replace(
-        /\bnatural\s+log\s+of\b/g,
-        "ln("
-      )
-      .replace(
-        /\bnatural\s+log\b/g,
-        "ln("
-      )
-      .replace(
-        /\blogarithm\s+of\b/g,
-        "log("
-      )
-      .replace(
-        /\blog\s+of\b/g,
-        "log("
-      )
-      .replace(
-        /\bfactorial\s+of\b/g,
-        "fact("
-      );
+  command =
+    replaceSpokenNumbers(command);
 
 
   /*
-    Constants and symbols.
+    Clean words
   */
 
-  text =
-    text
-      .replace(
-        /\bpi\b/g,
-        "π"
-      )
-      .replace(
-        /\bpie\b/g,
-        "π"
-      )
-      .replace(
-        /\bpercent\b/g,
-        "%"
-      )
-      .replace(
-        /\bpercentage\b/g,
-        "%"
-      )
-      .replace(
-        /\bdegrees?\b/g,
-        ""
-      );
+  command =
+    command
+      .replace(/\bdegrees?\b/g, "")
+      .replace(/\bplease\b/g, "")
+      .replace(/\banswer\b/g, "")
+      .replace(/\bis\b/g, "")
+      .replace(/\bof\b/g, "")
+      .replace(/\s+/g, "");
 
 
   /*
-    Convert "sin 30" / "sqrt 144" style
-    commands into function calls.
+    Fix function calls
   */
 
-  text =
-    text
+  command =
+    command
       .replace(
-        /\bsqrt\s+(\d+(?:\.\d+)?)/g,
+        /sqrt([0-9.]+)/g,
         "sqrt($1)"
       )
       .replace(
-        /\bsin\s+(\d+(?:\.\d+)?)/g,
+        /sin([0-9.]+)/g,
         "sin($1)"
       )
       .replace(
-        /\bcos\s+(\d+(?:\.\d+)?)/g,
+        /cos([0-9.]+)/g,
         "cos($1)"
       )
       .replace(
-        /\btan\s+(\d+(?:\.\d+)?)/g,
+        /tan([0-9.]+)/g,
         "tan($1)"
       )
       .replace(
-        /\blog\s+(\d+(?:\.\d+)?)/g,
+        /log([0-9.]+)/g,
         "log($1)"
       )
       .replace(
-        /\bln\s+(\d+(?:\.\d+)?)/g,
+        /ln([0-9.]+)/g,
         "ln($1)"
       );
 
 
   /*
-    Balance parentheses automatically.
+    Special natural-language percentage
   */
 
-  text =
-    balanceVoiceParentheses(
-      text
+  const percentageMatch =
+    text.match(
+      /(\d+(?:\.\d+)?)\s*percent\s*of\s*(\d+(?:\.\d+)?)/i
     );
 
 
-  /*
-    Remove words that cannot belong
-    to a mathematical expression.
-  */
+  if (percentageMatch) {
 
-  text =
-    text
-      .replace(
-        /\b(?:the|answer|is|equals|equal|calculate|result|of)\b/g,
-        ""
-      )
-      .replace(
-        /\s+/g,
-        ""
-      );
-
-
-  /*
-    Keep only calculator-safe characters.
-  */
-
-  text =
-    text.replace(
-      /[^0-9πe+\-*/^().%]/g,
-      ""
-    );
-
-
-  if (!text) {
-
-    voiceStatus.textContent =
-      "⚠️ I couldn't understand that calculation.";
-
-    return;
+    command =
+      `(${percentageMatch[1]}/100)*${percentageMatch[2]}`;
   }
 
 
   /*
-    Put the expression directly into the
-    calculator engine.
-
-    No artificial 300ms delay.
+    If command contains numbers/operators
   */
-
-  saveState();
-
-  expression = text;
-
-  justCalculated = false;
-
-  updateDisplay();
-
-  compute();
-}
-
-
-/* =========================================================
-   SPOKEN NUMBER EXPRESSION
-========================================================= */
-
-function spokenNumberExpression(text) {
-
-  return convertSpokenNumbers(
-    text
-  );
-}
-
-
-/* =========================================================
-   SPOKEN NUMBER CONVERTER
-   Supports:
-
-   twenty five
-   one hundred twenty five
-   two thousand five hundred
-   one point five
-========================================================= */
-
-function convertSpokenNumbers(text) {
-
-  const small = {
-    zero: 0,
-    one: 1,
-    two: 2,
-    three: 3,
-    four: 4,
-    five: 5,
-    six: 6,
-    seven: 7,
-    eight: 8,
-    nine: 9,
-    ten: 10,
-    eleven: 11,
-    twelve: 12,
-    thirteen: 13,
-    fourteen: 14,
-    fifteen: 15,
-    sixteen: 16,
-    seventeen: 17,
-    eighteen: 18,
-    nineteen: 19
-  };
-
-
-  const tens = {
-    twenty: 20,
-    thirty: 30,
-    forty: 40,
-    fifty: 50,
-    sixty: 60,
-    seventy: 70,
-    eighty: 80,
-    ninety: 90
-  };
-
-
-  const numberWords =
-    new Set([
-      ...Object.keys(small),
-      ...Object.keys(tens),
-      "hundred",
-      "thousand",
-      "million",
-      "point",
-      "and"
-    ]);
-
-
-  const tokens =
-    text.split(/\s+/);
-
-
-  let output = [];
-
-  let i = 0;
-
-
-  while (i < tokens.length) {
-
-    const token =
-      tokens[i];
-
-
-    if (
-      !numberWords.has(token)
-    ) {
-
-      output.push(token);
-
-      i++;
-
-      continue;
-    }
-
-
-    let j = i;
-
-    let integerValue = 0;
-    let current = 0;
-
-    let decimalDigits = "";
-    let decimalMode = false;
-
-    let foundNumber = false;
-
-
-    while (
-      j < tokens.length &&
-      numberWords.has(tokens[j])
-    ) {
-
-      const word =
-        tokens[j];
-
-
-      if (word === "and") {
-
-        j++;
-
-        continue;
-      }
-
-
-      if (word === "point") {
-
-        decimalMode = true;
-
-        j++;
-
-        continue;
-      }
-
-
-      if (decimalMode) {
-
-        if (
-          small[word] !== undefined
-        ) {
-
-          decimalDigits +=
-            String(
-              small[word]
-            );
-
-        } else if (
-          tens[word] !== undefined
-        ) {
-
-          decimalDigits +=
-            String(
-              tens[word]
-            );
-
-        }
-
-        foundNumber = true;
-
-        j++;
-
-        continue;
-      }
-
-
-      if (
-        small[word] !== undefined
-      ) {
-
-        current +=
-          small[word];
-
-        foundNumber = true;
-
-      } else if (
-        tens[word] !== undefined
-      ) {
-
-        current +=
-          tens[word];
-
-        foundNumber = true;
-
-      } else if (
-        word === "hundred"
-      ) {
-
-        if (current === 0) {
-          current = 1;
-        }
-
-        current *= 100;
-
-      } else if (
-        word === "thousand"
-      ) {
-
-        integerValue +=
-          current * 1000;
-
-        current = 0;
-
-      } else if (
-        word === "million"
-      ) {
-
-        integerValue +=
-          current * 1000000;
-
-        current = 0;
-      }
-
-
-      j++;
-    }
-
-
-    if (!foundNumber) {
-
-      output.push(
-        tokens[i]
-      );
-
-      i++;
-
-      continue;
-    }
-
-
-    const finalInteger =
-      integerValue + current;
-
-
-    let value =
-      String(finalInteger);
-
-
-    if (
-      decimalMode &&
-      decimalDigits
-    ) {
-
-      value +=
-        "." +
-        decimalDigits;
-
-    }
-
-
-    output.push(value);
-
-    i = j;
-  }
-
-
-  return output.join(" ");
-}
-
-
-/* =========================================================
-   BALANCE VOICE PARENTHESES
-========================================================= */
-
-function balanceVoiceParentheses(
-  text
-) {
-
-  let open = 0;
-
-  let result = "";
-
-
-  for (
-    const char of text
-  ) {
-
-    if (char === "(") {
-
-      open++;
-
-    } else if (
-      char === ")"
-    ) {
-
-      if (open > 0) {
-
-        open--;
-
-      } else {
-
-        continue;
-
-      }
-    }
-
-    result += char;
-  }
-
-
-  while (open > 0) {
-
-    result += ")";
-
-    open--;
-
-  }
-
-
-  return result;
-}
-
-/* =========================================================
-   SPEAK RESULT
-========================================================= */
-
-function speakResult(result) {
-
-  const enabled =
-    localStorage.getItem(
-      "calculatorVoiceResult"
-    ) === "true";
-
 
   if (
-    !enabled ||
-    !("speechSynthesis" in window)
+    /[0-9πe()+\-*/%.^]/.test(command)
   ) {
+
+    saveState();
+
+    expression =
+      command;
+
+    justCalculated = false;
+
+    updateDisplay();
+
+    setTimeout(
+      compute,
+      80
+    );
 
     return;
   }
 
 
-  const speech =
-    new SpeechSynthesisUtterance(
-      "The answer is " +
-      result
-    );
-
-
-  speech.rate = 0.9;
-
-  speech.pitch = 1;
-
-
-  window.speechSynthesis.cancel();
-
-  window.speechSynthesis.speak(
-    speech
-  );
+  voiceText.textContent =
+    "Try saying: 25 plus 17";
 }
 
 
 /* =========================================================
-   KEYBOARD
+   SPOKEN NUMBER CONVERSION
 ========================================================= */
 
-window.addEventListener(
-  "keydown",
-  event => {
+function replaceSpokenNumbers(text) {
 
-    const key =
-      event.key;
+  const numbers = {
 
-
-    if (
-      key >= "0" &&
-      key <= "9"
-    ) {
-
-      appendNumber(key);
-
-      return;
-    }
-
-
-    if (
-      key === "."
-    ) {
-
-      appendNumber(".");
-
-      return;
-    }
-
-
-    if (
-      ["+", "-", "*", "/"].includes(key)
-    ) {
-
-      const operator =
-        key === "*"
-          ? "×"
-          : key === "/"
-            ? "÷"
-            : key;
-
-      appendOperator(operator);
-
-      return;
-    }
+    zero: "0",
+    one: "1",
+    two: "2",
+    three: "3",
+    four: "4",
+    five: "5",
+    six: "6",
+    seven: "7",
+    eight: "8",
+    nine: "9",
+    ten: "10",
+    eleven: "11",
+    twelve: "12",
+    thirteen: "13",
+    fourteen: "14",
+    fifteen: "15",
+    sixteen: "16",
+    seventeen: "17",
+    eighteen: "18",
+    nineteen: "19",
+    twenty: "20",
+    thirty: "30",
+    forty: "40",
+    fifty: "50",
+    sixty: "60",
+    seventy: "70",
+    eighty: "80",
+    ninety: "90",
+    hundred: "100",
+    thousand: "1000"
+  };
 
 
-    if (
-      key === "(" ||
-      key === ")"
-    ) {
+  Object.keys(numbers)
+    .sort(
+      (a, b) =>
+        b.length - a.length
+    )
+    .forEach(word => {
 
-      appendParenthesis(key);
+      const regex =
+        new RegExp(
+          `\\b${word}\\b`,
+          "g"
+        );
 
-      return;
-    }
-
-
-    if (
-      key === "^"
-    ) {
-
-      appendOperator("^");
-
-      return;
-    }
-
-
-    if (
-      key === "Enter" ||
-      key === "="
-    ) {
-
-      compute();
-
-      return;
-    }
+      text =
+        text.replace(
+          regex,
+          numbers[word]
+        );
+    });
 
 
-    if (
-      key === "Backspace"
-    ) {
-
-      deleteNumber();
-
-      return;
-    }
-
-
-    if (
-      key === "Escape"
-    ) {
-
-      clearAll();
-    }
-
-  }
-);
-
-
-/* =========================================================
-   LOAD SETTINGS
-========================================================= */
-
-function loadSettings() {
-
-  const savedTheme =
-    localStorage.getItem(
-      "calculatorTheme"
-    ) || "blue";
-
-
-  const savedNumberColor =
-    localStorage.getItem(
-      "calculatorNumberColor"
-    ) || "theme";
-
-
-  const savedVibration =
-    localStorage.getItem(
-      "calculatorVibration"
-    );
-
-
-  const savedVoice =
-    localStorage.getItem(
-      "calculatorVoiceResult"
-    );
-
-
-  themeSelect.value =
-    savedTheme;
-
-
-  numberColorSelect.value =
-    savedNumberColor;
-
-
-  vibrationToggle.checked =
-    savedVibration !== "false";
-
-
-  voiceResultToggle.checked =
-    savedVoice === "true";
-
-
-  applyTheme(savedTheme);
-
-  applyNumberColor(
-    savedNumberColor
-  );
+  return text;
 }
 
 
 /* =========================================================
-   START
+   INITIAL DISPLAY
 ========================================================= */
-
-loadSettings();
 
 updateDisplay();
