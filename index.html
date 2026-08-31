@@ -124,262 +124,282 @@
 
     <section class="buttons">
 
+  <!-- ================================
+       SCIENTIFIC FUNCTIONS
+  ================================= -->
 
-      <!-- SCIENTIFIC -->
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('sin')"
+  >
+    sin
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('sin')"
-      >
-        sin
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('cos')"
+  >
+    cos
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('cos')"
-      >
-        cos
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('tan')"
+  >
+    tan
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('tan')"
-      >
-        tan
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendFunction('sqrt')"
-      >
-        √
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendPower()"
-      >
-        x²
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('sqrt')"
+  >
+    √
+  </button>
 
 
-      <!-- SCIENTIFIC 2 -->
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('log')"
+  >
+    log
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('log')"
-      >
-        log
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('ln')"
+  >
+    ln
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('ln')"
-      >
-        ln
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendPower()"
+  >
+    x²
+  </button>
 
-      <button
-        class="scientific"
-        onclick="appendFunction('exp')"
-      >
-        eˣ
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendConstant('π')"
-      >
-        π
-      </button>
-
-      <button
-        class="scientific"
-        onclick="appendConstant('e')"
-      >
-        e
-      </button>
+  <button
+    type="button"
+    class="scientific"
+    onclick="appendFunction('exp')"
+  >
+    eˣ
+  </button>
 
 
-      <!-- FUNCTIONS -->
+  <button
+    type="button"
+    class="function"
+    onclick="appendParenthesis('(')"
+  >
+    (
+  </button>
 
-      <button
-        class="function"
-        onclick="appendParenthesis('(')"
-      >
-        (
-      </button>
+  <button
+    type="button"
+    class="function"
+    onclick="appendParenthesis(')')"
+  >
+    )
+  </button>
 
-      <button
-        class="function"
-        onclick="appendParenthesis(')')"
-      >
-        )
-      </button>
+  <button
+    type="button"
+    class="function"
+    onclick="appendFactorial()"
+  >
+    x!
+  </button>
 
-      <button
-        class="function"
-        onclick="appendOperator('%')"
-      >
-        %
-      </button>
-
-      <button
-        class="function"
-        onclick="appendFactorial()"
-      >
-        x!
-      </button>
-
-      <button
-        class="function"
-        onclick="toggleSign()"
-      >
-        ±
-      </button>
+  <button
+    type="button"
+    class="function"
+    onclick="appendConstant('π')"
+  >
+    π
+  </button>
 
 
-      <!-- CONTROL / OPERATORS -->
+  <!-- ================================
+       MAIN CONTROLS
+  ================================= -->
 
-      <button
-        class="clear"
-        onclick="clearAll()"
-      >
-        AC
-      </button>
+  <button
+    type="button"
+    class="clear"
+    onclick="clearAll()"
+  >
+    AC
+  </button>
 
-      <button
-        class="undo"
-        onclick="undo()"
-      >
-        ↩
-      </button>
+  <button
+    type="button"
+    class="undo"
+    onclick="undo()"
+  >
+    ↶
+  </button>
 
-      <button
-        class="delete"
-        onclick="deleteNumber()"
-      >
-        DEL
-      </button>
+  <button
+    type="button"
+    class="delete"
+    onclick="deleteNumber()"
+  >
+    DEL
+  </button>
 
-      <button
-        class="operator"
-        onclick="appendOperator('÷')"
-      >
-        ÷
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('×')"
-      >
-        ×
-      </button>
-
-
-      <!-- NUMBERS -->
-
-      <button
-        class="number"
-        onclick="appendNumber('7')"
-      >
-        7
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('8')"
-      >
-        8
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('9')"
-      >
-        9
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('-')"
-      >
-        −
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('4')"
-      >
-        4
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('5')"
-      >
-        5
-      </button>
-
-      <button
-        class="number"
-        onclick="appendNumber('6')"
-      >
-        6
-      </button>
-
-      <button
-        class="operator"
-        onclick="appendOperator('+')"
-      >
-        +
-      </button>
+  <button
+    type="button"
+    class="operator"
+    onclick="appendOperator('÷')"
+  >
+    ÷
+  </button>
 
 
-      <button
-        class="number"
-        onclick="appendNumber('1')"
-      >
-        1
-      </button>
+  <!-- ================================
+       NUMBERS
+  ================================= -->
 
-      <button
-        class="number"
-        onclick="appendNumber('2')"
-      >
-        2
-      </button>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('7')"
+  >
+    7
+  </button>
 
-      <button
-        class="number"
-        onclick="appendNumber('3')"
-      >
-        3
-      </button>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('8')"
+  >
+    8
+  </button>
 
-      <button
-        class="number"
-        onclick="appendNumber('0')"
-      >
-        0
-      </button>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('9')"
+  >
+    9
+  </button>
+
+  <button
+    type="button"
+    class="operator"
+    onclick="appendOperator('×')"
+  >
+    ×
+  </button>
 
 
-      <button
-        class="number"
-        onclick="appendNumber('.')"
-      >
-        .
-      </button>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('4')"
+  >
+    4
+  </button>
 
-      <button
-        class="equals"
-        onclick="compute()"
-      >
-        =
-      </button>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('5')"
+  >
+    5
+  </button>
 
-    </section>
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('6')"
+  >
+    6
+  </button>
+
+  <button
+    type="button"
+    class="operator"
+    onclick="appendOperator('-')"
+  >
+    −
+  </button>
+
+
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('1')"
+  >
+    1
+  </button>
+
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('2')"
+  >
+    2
+  </button>
+
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('3')"
+  >
+    3
+  </button>
+
+  <button
+    type="button"
+    class="operator"
+    onclick="appendOperator('+')"
+  >
+    +
+  </button>
+
+
+  <button
+    type="button"
+    class="function"
+    onclick="toggleSign()"
+  >
+    ±
+  </button>
+
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('0')"
+  >
+    0
+  </button>
+
+  <button
+    type="button"
+    class="number"
+    onclick="appendNumber('.')"
+  >
+    .
+  </button>
+
+  <button
+    type="button"
+    class="equals"
+    onclick="compute()"
+  >
+    =
+  </button>
+
+</section>
 
   </main>
 

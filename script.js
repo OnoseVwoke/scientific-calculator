@@ -1613,11 +1613,16 @@ voiceResultToggle.addEventListener(
 
 
 /* =========================================================
-   VOICE CALCULATOR
+   FAST NATURAL-LANGUAGE VOICE CALCULATOR
 ========================================================= */
 
 let recognition = null;
+let voiceListening = false;
 
+
+/* =========================================================
+   SPEECH RECOGNITION SETUP
+========================================================= */
 
 function setupVoiceRecognition() {
 
@@ -1625,27 +1630,29 @@ function setupVoiceRecognition() {
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-
   if (!SpeechRecognition) {
-
     return null;
   }
 
-
   const recognizer =
     new SpeechRecognition();
-
 
   recognizer.lang = "en-US";
 
   recognizer.continuous = false;
 
-  recognizer.interimResults = false;
+  /*
+    Interim results make the interface feel
+    responsive while the user is speaking.
+  */
+  recognizer.interimResults = true;
 
-  recognizer.maxAlternatives = 1;
+  recognizer.maxAlternatives = 3;
 
 
   recognizer.onstart = () => {
+
+    voiceListening = true;
 
     voiceStatus.textContent =
       "🎙️ Listening...";
@@ -1658,40 +1665,113 @@ function setupVoiceRecognition() {
 
   recognizer.onresult = event => {
 
-    const spoken =
-      event.results[0][0].transcript;
+    let finalText = "";
+    let interimText = "";
+
+    for (
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ) {
+
+      const transcript =
+        event.results[i][0].transcript;
+
+      if (
+        event.results[i].isFinal
+      ) {
+
+        finalText += transcript;
+
+      } else {
+
+        interimText += transcript;
+
+      }
+    }
 
 
-    voiceStatus.textContent =
-      "Heard: " + spoken;
+    /*
+      Show what the user is currently saying.
+    */
+
+    if (interimText) {
+
+      voiceStatus.textContent =
+        "🎙️ " + interimText;
+
+    }
 
 
-    processVoiceCommand(spoken);
+    /*
+      Process immediately when speech
+      recognition becomes final.
+    */
+
+    if (finalText.trim()) {
+
+      voiceStatus.textContent =
+        "✓ " + finalText.trim();
+
+      processVoiceCommand(
+        finalText.trim()
+      );
+    }
+
   };
 
 
   recognizer.onerror = event => {
 
-    voiceStatus.textContent =
-      "Voice error: " +
-      event.error;
+    voiceListening = false;
 
+    let message =
+      "Voice input error.";
+
+    if (
+      event.error ===
+      "not-allowed"
+    ) {
+
+      message =
+        "Microphone permission denied.";
+
+    } else if (
+      event.error ===
+      "no-speech"
+    ) {
+
+      message =
+        "I didn't hear anything.";
+
+    } else if (
+      event.error ===
+      "network"
+    ) {
+
+      message =
+        "Voice service unavailable.";
+
+    }
+
+    voiceStatus.textContent =
+      "⚠️ " + message;
 
     setTimeout(
       () => {
-
         voiceStatus.classList.add(
           "hidden"
         );
-
       },
-      1800
+      1200
     );
   };
 
 
   recognizer.onend = () => {
 
+    voiceListening = false;
+
     setTimeout(
       () => {
 
@@ -1700,7 +1780,7 @@ function setupVoiceRecognition() {
         );
 
       },
-      1500
+      700
     );
   };
 
@@ -1713,6 +1793,10 @@ recognition =
   setupVoiceRecognition();
 
 
+/* =========================================================
+   VOICE BUTTON
+========================================================= */
+
 voiceButton.addEventListener(
   "click",
   () => {
@@ -1722,11 +1806,30 @@ voiceButton.addEventListener(
     if (!recognition) {
 
       voiceStatus.textContent =
-        "Voice input is not supported in this browser.";
+        "Voice input isn't supported by this browser.";
 
       voiceStatus.classList.remove(
         "hidden"
       );
+
+      return;
+    }
+
+
+    if (voiceListening) {
+
+      try {
+
+        recognition.stop();
+
+      } catch (error) {
+
+        console.log(
+          "Voice stop error:",
+          error
+        );
+
+      }
 
       return;
     }
@@ -1739,15 +1842,18 @@ voiceButton.addEventListener(
     } catch (error) {
 
       console.log(
-        "Voice already running."
+        "Voice start error:",
+        error
       );
+
     }
+
   }
 );
 
 
 /* =========================================================
-   VOICE COMMAND PROCESSOR
+   NATURAL LANGUAGE PROCESSOR
 ========================================================= */
 
 function processVoiceCommand(command) {
@@ -1758,247 +1864,400 @@ function processVoiceCommand(command) {
       .trim();
 
 
+  if (!text) {
+    return;
+  }
+
+
+  /*
+    Remove conversational phrases.
+  */
+
+  text =
+    text
+      .replace(
+        /\bplease\b/g,
+        ""
+      )
+      .replace(
+        /\bcan you\b/g,
+        ""
+      )
+      .replace(
+        /\bcould you\b/g,
+        ""
+      )
+      .replace(
+        /\bwould you\b/g,
+        ""
+      )
+      .replace(
+        /\bkindly\b/g,
+        ""
+      )
+      .replace(
+        /^calculate\b/,
+        ""
+      )
+      .replace(
+        /^compute\b/,
+        ""
+      )
+      .replace(
+        /^what is\b/,
+        ""
+      )
+      .replace(
+        /^what's\b/,
+        ""
+      )
+      .trim();
+
+
+  /*
+    Remove punctuation that speech recognition
+    may add.
+  */
+
   text =
     text.replace(
-      /^calculate\s+/,
-      ""
+      /[?!,]/g,
+      " "
     );
 
 
+  /*
+    Special sentence:
+      subtract 13 from 50
+    means:
+      50 - 13
+  */
+
+  let subtractMatch =
+    text.match(
+      /^subtract\s+(.+?)\s+from\s+(.+)$/
+    );
+
+  if (subtractMatch) {
+
+    const amount =
+      spokenNumberExpression(
+        subtractMatch[1]
+      );
+
+    const base =
+      spokenNumberExpression(
+        subtractMatch[2]
+      );
+
+    text =
+      `${base}-${amount}`;
+
+  } else {
+
+    text =
+      spokenNumberExpression(
+        text
+      );
+
+  }
+
+
+  /*
+    Parentheses.
+  */
+
+  text =
+    text
+      .replace(
+        /\bopen\s+(?:parenthesis|parentheses|bracket|brackets)\b/g,
+        "("
+      )
+      .replace(
+        /\bclose\s+(?:parenthesis|parentheses|bracket|brackets)\b/g,
+        ")"
+      );
+
+
+  /*
+    Basic operators.
+  */
+
+  text =
+    text
+      .replace(
+        /\bdivided\s+by\b/g,
+        "/"
+      )
+      .replace(
+        /\bdivide\s+by\b/g,
+        "/"
+      )
+      .replace(
+        /\bover\b/g,
+        "/"
+      )
+      .replace(
+        /\bmultiplied\s+by\b/g,
+        "*"
+      )
+      .replace(
+        /\bmultiply\s+by\b/g,
+        "*"
+      )
+      .replace(
+        /\btimes\b/g,
+        "*"
+      )
+      .replace(
+        /\bplus\b/g,
+        "+"
+      )
+      .replace(
+        /\badded\s+to\b/g,
+        "+"
+      )
+      .replace(
+        /\badd\b/g,
+        "+"
+      )
+      .replace(
+        /\bminus\b/g,
+        "-"
+      )
+      .replace(
+        /\bsubtract\b/g,
+        "-"
+      );
+
+
+  /*
+    Powers.
+  */
+
+  text =
+    text
+      .replace(
+        /\braised\s+to\s+the\s+power\s+of\b/g,
+        "^"
+      )
+      .replace(
+        /\bto\s+the\s+power\s+of\b/g,
+        "^"
+      )
+      .replace(
+        /\bpower\s+of\b/g,
+        "^"
+      )
+      .replace(
+        /\bsquared\b/g,
+        "^2"
+      );
+
+
+  /*
+    Percent of:
+      15 percent of 240
+      -> 15%*240
+  */
+
   text =
     text.replace(
-      /^what is\s+/,
-      ""
+      /(\d+(?:\.\d+)?)\s*(?:percent|percentage)\s+of\s+(\d+(?:\.\d+)?)/g,
+      "$1%*$2"
     );
 
 
+  /*
+    Scientific functions.
+  */
+
   text =
-    text.replace(
-      /^what's\s+/,
-      ""
+    text
+      .replace(
+        /\bsquare\s+root\s+of\b/g,
+        "sqrt("
+      )
+      .replace(
+        /\bsquare\s+root\b/g,
+        "sqrt("
+      )
+      .replace(
+        /\bsine\s+of\b/g,
+        "sin("
+      )
+      .replace(
+        /\bsine\b/g,
+        "sin("
+      )
+      .replace(
+        /\bsin\s+of\b/g,
+        "sin("
+      )
+      .replace(
+        /\bcosine\s+of\b/g,
+        "cos("
+      )
+      .replace(
+        /\bcosine\b/g,
+        "cos("
+      )
+      .replace(
+        /\bcos\s+of\b/g,
+        "cos("
+      )
+      .replace(
+        /\btangent\s+of\b/g,
+        "tan("
+      )
+      .replace(
+        /\btangent\b/g,
+        "tan("
+      )
+      .replace(
+        /\btan\s+of\b/g,
+        "tan("
+      )
+      .replace(
+        /\bnatural\s+logarithm\s+of\b/g,
+        "ln("
+      )
+      .replace(
+        /\bnatural\s+log\s+of\b/g,
+        "ln("
+      )
+      .replace(
+        /\bnatural\s+log\b/g,
+        "ln("
+      )
+      .replace(
+        /\blogarithm\s+of\b/g,
+        "log("
+      )
+      .replace(
+        /\blog\s+of\b/g,
+        "log("
+      )
+      .replace(
+        /\bfactorial\s+of\b/g,
+        "fact("
+      );
+
+
+  /*
+    Constants and symbols.
+  */
+
+  text =
+    text
+      .replace(
+        /\bpi\b/g,
+        "π"
+      )
+      .replace(
+        /\bpie\b/g,
+        "π"
+      )
+      .replace(
+        /\bpercent\b/g,
+        "%"
+      )
+      .replace(
+        /\bpercentage\b/g,
+        "%"
+      )
+      .replace(
+        /\bdegrees?\b/g,
+        ""
+      );
+
+
+  /*
+    Convert "sin 30" / "sqrt 144" style
+    commands into function calls.
+  */
+
+  text =
+    text
+      .replace(
+        /\bsqrt\s+(\d+(?:\.\d+)?)/g,
+        "sqrt($1)"
+      )
+      .replace(
+        /\bsin\s+(\d+(?:\.\d+)?)/g,
+        "sin($1)"
+      )
+      .replace(
+        /\bcos\s+(\d+(?:\.\d+)?)/g,
+        "cos($1)"
+      )
+      .replace(
+        /\btan\s+(\d+(?:\.\d+)?)/g,
+        "tan($1)"
+      )
+      .replace(
+        /\blog\s+(\d+(?:\.\d+)?)/g,
+        "log($1)"
+      )
+      .replace(
+        /\bln\s+(\d+(?:\.\d+)?)/g,
+        "ln($1)"
+      );
+
+
+  /*
+    Balance parentheses automatically.
+  */
+
+  text =
+    balanceVoiceParentheses(
+      text
     );
 
 
-  text =
-    text.replace(
-      /^compute\s+/,
-      ""
-    );
-
+  /*
+    Remove words that cannot belong
+    to a mathematical expression.
+  */
 
   text =
-    text.replace(
-      /please\s+/g,
-      ""
-    );
+    text
+      .replace(
+        /\b(?:the|answer|is|equals|equal|calculate|result|of)\b/g,
+        ""
+      )
+      .replace(
+        /\s+/g,
+        ""
+      );
 
 
-  text =
-    convertNumberWords(text);
-
-
-  text =
-    text.replace(
-      /open parenthesis/g,
-      "("
-    );
-
+  /*
+    Keep only calculator-safe characters.
+  */
 
   text =
     text.replace(
-      /open bracket/g,
-      "("
-    );
-
-
-  text =
-    text.replace(
-      /close parenthesis/g,
-      ")"
-    );
-
-
-  text =
-    text.replace(
-      /close bracket/g,
-      ")"
-    );
-
-
-  text =
-    text.replace(
-      /divided by/g,
-      " ÷ "
-    );
-
-
-  text =
-    text.replace(
-      /divide by/g,
-      " ÷ "
-    );
-
-
-  text =
-    text.replace(
-      /multiplied by/g,
-      " × "
-    );
-
-
-  text =
-    text.replace(
-      /times/g,
-      " × "
-    );
-
-
-  text =
-    text.replace(
-      /plus/g,
-      " + "
-    );
-
-
-  text =
-    text.replace(
-      /minus/g,
-      " - "
-    );
-
-
-  text =
-    text.replace(
-      /subtract/g,
-      " - "
-    );
-
-
-  text =
-    text.replace(
-      /add/g,
-      " + "
-    );
-
-
-  text =
-    text.replace(
-      /power of/g,
-      " ^ "
-    );
-
-
-  text =
-    text.replace(
-      /squared/g,
-      "^2"
-    );
-
-
-  text =
-    text.replace(
-      /square root of/g,
-      "sqrt("
-    );
-
-
-  text =
-    text.replace(
-      /square root/g,
-      "sqrt("
-    );
-
-
-  text =
-    text.replace(
-      /sine of/g,
-      "sin("
-    );
-
-
-  text =
-    text.replace(
-      /sin of/g,
-      "sin("
-    );
-
-
-  text =
-    text.replace(
-      /cosine of/g,
-      "cos("
-    );
-
-
-  text =
-    text.replace(
-      /cos of/g,
-      "cos("
-    );
-
-
-  text =
-    text.replace(
-      /tangent of/g,
-      "tan("
-    );
-
-
-  text =
-    text.replace(
-      /tan of/g,
-      "tan("
-    );
-
-
-  text =
-    text.replace(
-      /natural log of/g,
-      "ln("
-    );
-
-
-  text =
-    text.replace(
-      /log of/g,
-      "log("
-    );
-
-
-  text =
-    text.replace(
-      /percent/g,
-      "%"
-    );
-
-
-  text =
-    text.replace(
-      /pi/g,
-      "π"
-    );
-
-
-  /* Automatically close scientific functions */
-
-  text =
-    closeVoiceFunctions(text);
-
-
-  /* Clean remaining words */
-
-  text =
-    text.replace(
-      /[^0-9πe+\-×÷*/^().%a-z]/g,
+      /[^0-9πe+\-*/^().%]/g,
       ""
     );
 
 
   if (!text) {
 
+    voiceStatus.textContent =
+      "⚠️ I couldn't understand that calculation.";
+
     return;
   }
 
+
+  /*
+    Put the expression directly into the
+    calculator engine.
+
+    No artificial 300ms delay.
+  */
 
   saveState();
 
@@ -2008,56 +2267,35 @@ function processVoiceCommand(command) {
 
   updateDisplay();
 
+  compute();
+}
 
-  setTimeout(
-    () => compute(),
-    300
+
+/* =========================================================
+   SPOKEN NUMBER EXPRESSION
+========================================================= */
+
+function spokenNumberExpression(text) {
+
+  return convertSpokenNumbers(
+    text
   );
 }
 
 
 /* =========================================================
-   CLOSE VOICE FUNCTIONS
+   SPOKEN NUMBER CONVERTER
+   Supports:
+
+   twenty five
+   one hundred twenty five
+   two thousand five hundred
+   one point five
 ========================================================= */
 
-function closeVoiceFunctions(text) {
+function convertSpokenNumbers(text) {
 
-  const functions = [
-    "sqrt(",
-    "sin(",
-    "cos(",
-    "tan(",
-    "log(",
-    "ln("
-  ];
-
-
-  for (
-    const fn of functions
-  ) {
-
-    if (
-      text.includes(fn) &&
-      !text.endsWith(")")
-    ) {
-
-      text += ")";
-    }
-  }
-
-
-  return text;
-}
-
-
-/* =========================================================
-   BASIC NUMBER WORD CONVERTER
-========================================================= */
-
-function convertNumberWords(text) {
-
-  const numbers = {
-
+  const small = {
     zero: 0,
     one: 1,
     two: 2,
@@ -2069,7 +2307,6 @@ function convertNumberWords(text) {
     eight: 8,
     nine: 9,
     ten: 10,
-
     eleven: 11,
     twelve: 12,
     thirteen: 13,
@@ -2078,8 +2315,11 @@ function convertNumberWords(text) {
     sixteen: 16,
     seventeen: 17,
     eighteen: 18,
-    nineteen: 19,
+    nineteen: 19
+  };
 
+
+  const tens = {
     twenty: 20,
     thirty: 30,
     forty: 40,
@@ -2088,33 +2328,261 @@ function convertNumberWords(text) {
     seventy: 70,
     eighty: 80,
     ninety: 90
-
   };
 
 
-  Object.keys(numbers).forEach(
-    word => {
+  const numberWords =
+    new Set([
+      ...Object.keys(small),
+      ...Object.keys(tens),
+      "hundred",
+      "thousand",
+      "million",
+      "point",
+      "and"
+    ]);
 
-      const regex =
-        new RegExp(
-          "\\b" +
-          word +
-          "\\b",
-          "g"
-        );
 
-      text =
-        text.replace(
-          regex,
-          String(numbers[word])
-        );
+  const tokens =
+    text.split(/\s+/);
+
+
+  let output = [];
+
+  let i = 0;
+
+
+  while (i < tokens.length) {
+
+    const token =
+      tokens[i];
+
+
+    if (
+      !numberWords.has(token)
+    ) {
+
+      output.push(token);
+
+      i++;
+
+      continue;
     }
-  );
 
 
-  return text;
+    let j = i;
+
+    let integerValue = 0;
+    let current = 0;
+
+    let decimalDigits = "";
+    let decimalMode = false;
+
+    let foundNumber = false;
+
+
+    while (
+      j < tokens.length &&
+      numberWords.has(tokens[j])
+    ) {
+
+      const word =
+        tokens[j];
+
+
+      if (word === "and") {
+
+        j++;
+
+        continue;
+      }
+
+
+      if (word === "point") {
+
+        decimalMode = true;
+
+        j++;
+
+        continue;
+      }
+
+
+      if (decimalMode) {
+
+        if (
+          small[word] !== undefined
+        ) {
+
+          decimalDigits +=
+            String(
+              small[word]
+            );
+
+        } else if (
+          tens[word] !== undefined
+        ) {
+
+          decimalDigits +=
+            String(
+              tens[word]
+            );
+
+        }
+
+        foundNumber = true;
+
+        j++;
+
+        continue;
+      }
+
+
+      if (
+        small[word] !== undefined
+      ) {
+
+        current +=
+          small[word];
+
+        foundNumber = true;
+
+      } else if (
+        tens[word] !== undefined
+      ) {
+
+        current +=
+          tens[word];
+
+        foundNumber = true;
+
+      } else if (
+        word === "hundred"
+      ) {
+
+        if (current === 0) {
+          current = 1;
+        }
+
+        current *= 100;
+
+      } else if (
+        word === "thousand"
+      ) {
+
+        integerValue +=
+          current * 1000;
+
+        current = 0;
+
+      } else if (
+        word === "million"
+      ) {
+
+        integerValue +=
+          current * 1000000;
+
+        current = 0;
+      }
+
+
+      j++;
+    }
+
+
+    if (!foundNumber) {
+
+      output.push(
+        tokens[i]
+      );
+
+      i++;
+
+      continue;
+    }
+
+
+    const finalInteger =
+      integerValue + current;
+
+
+    let value =
+      String(finalInteger);
+
+
+    if (
+      decimalMode &&
+      decimalDigits
+    ) {
+
+      value +=
+        "." +
+        decimalDigits;
+
+    }
+
+
+    output.push(value);
+
+    i = j;
+  }
+
+
+  return output.join(" ");
 }
 
+
+/* =========================================================
+   BALANCE VOICE PARENTHESES
+========================================================= */
+
+function balanceVoiceParentheses(
+  text
+) {
+
+  let open = 0;
+
+  let result = "";
+
+
+  for (
+    const char of text
+  ) {
+
+    if (char === "(") {
+
+      open++;
+
+    } else if (
+      char === ")"
+    ) {
+
+      if (open > 0) {
+
+        open--;
+
+      } else {
+
+        continue;
+
+      }
+    }
+
+    result += char;
+  }
+
+
+  while (open > 0) {
+
+    result += ")";
+
+    open--;
+
+  }
+
+
+  return result;
+}
 
 /* =========================================================
    SPEAK RESULT
